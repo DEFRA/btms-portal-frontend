@@ -86,6 +86,7 @@
       "brace-expansion": "2.1.7"
     },
     "fast-uri": "3.1.8",
+    "ws": "8.23.1",
     "cross-spawn": "7.1.2",
     "npm-run-all": {
       "cross-spawn": "6.0.10"
