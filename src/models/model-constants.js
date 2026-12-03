@@ -153,13 +153,15 @@ export const QUANTITY_STATUSES = {
   UNRESERVED: 'Unreserved',
   RESERVED: 'Reserved',
   CONSUMED: 'Consumed',
-  UNSUCCESSFUL: 'Unsuccessful'
+  UNSUCCESSFUL: 'Unsuccessful',
+  DELETED: 'Deleted'
 }
 
 export const quantityStatusDescriptions = {
   Reserved: QUANTITY_STATUSES.RESERVED,
   Consumed: QUANTITY_STATUSES.CONSUMED,
-  Unsuccessful: QUANTITY_STATUSES.UNSUCCESSFUL
+  Unsuccessful: QUANTITY_STATUSES.UNSUCCESSFUL,
+  Deleted: QUANTITY_STATUSES.DELETED
 }
 
 export const finalStateMappings = {
