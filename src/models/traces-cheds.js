@@ -56,14 +56,13 @@ const mapCommodity = (tradeLineItem, decision) => {
   }
 }
 
-const getDecision = (ched, documentStatusCode, customsDeclarations) => {
-  const tracesChedReference = ched?.exchangedDocument?.identifier
-  const hasAssociatedCustomsDeclaration = customsDeclarations?.some(declaration =>
-    declaration?.clearanceRequest?.commodities?.some(commodity =>
-      commodity?.documents?.some(document =>
-        document.documentReference === tracesChedReference)))
+const isAwaitingDecision = (documentStatusCode) =>
+  [TRACES_CHED_STATUS.NEW, TRACES_CHED_STATUS.IN_PROGRESS].includes(`${documentStatusCode}`)
 
-  if ((documentStatusCode === TRACES_CHED_STATUS.NEW || documentStatusCode === TRACES_CHED_STATUS.IN_PROGRESS) && !hasAssociatedCustomsDeclaration) {
+// A NEW or IN PROGRESS CHED has no decision yet, whether or not it is matched to an MRN,
+// so any DECISION_CONCLUSION it carries is not shown.
+const getDecision = (ched, documentStatusCode) => {
+  if (isAwaitingDecision(documentStatusCode)) {
     return DECISION_NOT_GIVEN
   }
 
@@ -74,9 +73,9 @@ const getDecision = (ched, documentStatusCode, customsDeclarations) => {
   return content ? (tracesDecisionConclusionDescriptions[content] ?? `Unknown (${content})`) : undefined
 }
 
-const mapTracesChed = ({ ched }, customsDeclarations) => {
+const mapTracesChed = ({ ched }) => {
   const documentStatusCode = ched?.exchangedDocument?.documentStatusCode
-  const decision = getDecision(ched, documentStatusCode, customsDeclarations) ?? DECISION_NOT_GIVEN
+  const decision = getDecision(ched, documentStatusCode) ?? DECISION_NOT_GIVEN
 
   return {
     reference: ched?.exchangedDocument?.identifier,
@@ -91,7 +90,7 @@ const mapTracesChed = ({ ched }, customsDeclarations) => {
 const isSearchTermMatch = (searchTerm, tracesChed) =>
   tracesChed.reference?.toUpperCase() === searchTerm
 
-export const mapTracesCheds = ({ cheds = [], customsDeclarations = [] }, searchTerm) =>
+export const mapTracesCheds = ({ cheds = [] }, searchTerm) =>
   cheds
-    .map(ched => mapTracesChed(ched, customsDeclarations))
+    .map(mapTracesChed)
     .sort(sortDescending(searchTerm, isSearchTermMatch))
