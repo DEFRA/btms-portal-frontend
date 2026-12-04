@@ -1328,6 +1328,15 @@ test('shows Quantity Management events', async () => {
           }
         }
       })
+    },
+    {
+      resourceType: 'ChedReservation',
+      message: JSON.stringify({
+        resourceId: 'CHEDP.GB.2025.0000002_24GB0Z8WEJ9ZBTL73B',
+        operation: 'Deleted',
+        resource: null,
+        timestamp: '2025-07-02T10:04:00.000Z'
+      })
     }
   ]
 
@@ -1356,38 +1365,44 @@ test('shows Quantity Management events', async () => {
 
   const quantityManagementItems = Array.from(document.body.querySelectorAll('.moj-timeline__item'))
     .filter(elem => elem.querySelector('.moj-timeline__header .moj-timeline__title span').innerHTML === 'Quantity Management')
-  expect(quantityManagementItems.length).toBe(3)
+  expect(quantityManagementItems.length).toBe(4)
   expect(quantityManagementItems.every(item => item.querySelector('.moj-timeline__header .moj-timeline__title span:nth-child(2)').innerHTML === 'TRACES to BTMS'))
     .toBeTruthy()
 
-  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Consumed')
-  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--green')).toBeTruthy()
+  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Deleted')
+  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--red')).toBeTruthy()
   expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
-  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) time').innerHTML).toBe('02 July 2025, 10:03:00')
-  const finalisedEventDetails= quantityManagementItems[0].querySelector('.moj-timeline__description details')
+  expect(quantityManagementItems[0].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) time').innerHTML).toBe('02 July 2025, 10:04:00')
+  expect(quantityManagementItems[0].querySelector('.moj-timeline__description details')).not.toBeInTheDocument()
+
+  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Consumed')
+  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--green')).toBeTruthy()
+  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
+  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) time').innerHTML).toBe('02 July 2025, 10:03:00')
+  const finalisedEventDetails= quantityManagementItems[1].querySelector('.moj-timeline__description details')
   expect(finalisedEventDetails).toBeInTheDocument()
   expect(finalisedEventDetails.querySelector('td:nth-child(1)').innerHTML).toBe('1')
   expect(finalisedEventDetails.querySelector('td:nth-child(2)').innerHTML).toBe('03019985')
   expect(finalisedEventDetails.querySelector('td:nth-child(3)').innerHTML).toBe('1000')
   expect(finalisedEventDetails.querySelector('td:nth-child(4)').innerHTML).toBe('KGM')
 
-  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Reserved')
-  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--yellow')).toBeTruthy()
-  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
-  expect(quantityManagementItems[1].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) time').innerHTML).toBe('02 July 2025, 10:02:00')
-  const reservedEventDetails= quantityManagementItems[1].querySelector('.moj-timeline__description details')
+  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Reserved')
+  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--yellow')).toBeTruthy()
+  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
+  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) time').innerHTML).toBe('02 July 2025, 10:02:00')
+  const reservedEventDetails= quantityManagementItems[2].querySelector('.moj-timeline__description details')
   expect(reservedEventDetails).toBeInTheDocument()
   expect(reservedEventDetails.querySelector('td:nth-child(1)').innerHTML).toBe('1')
   expect(reservedEventDetails.querySelector('td:nth-child(2)').innerHTML).toBe('03019985')
   expect(reservedEventDetails.querySelector('td:nth-child(3)').innerHTML).toBe('1000')
   expect(reservedEventDetails.querySelector('td:nth-child(4)').innerHTML).toBe('KGM')
 
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Unsuccessful')
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--red')).toBeTruthy()
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('No match - Unknown reservation error')
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(4) time').innerHTML).toBe('02 July 2025, 10:01:00')
-  expect(quantityManagementItems[2].querySelector('.moj-timeline__description details')).not.toBeInTheDocument()
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').innerHTML).toBe('Unsuccessful')
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(1) span:nth-child(2)').classList.contains('govuk-tag--red')).toBeTruthy()
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(2) span:nth-child(2)').innerHTML).toBe('No match - Unknown reservation error')
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(3) span:nth-child(2)').innerHTML).toBe('CHEDP.GB.2025.0000002')
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description .timeline-detail-row:nth-child(4) time').innerHTML).toBe('02 July 2025, 10:01:00')
+  expect(quantityManagementItems[3].querySelector('.moj-timeline__description details')).not.toBeInTheDocument()
 })
 
 test.each([
