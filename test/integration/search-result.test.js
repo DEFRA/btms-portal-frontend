@@ -284,7 +284,7 @@ test('shows search results', async () => {
 
   expect(
     getByRole(declaration, 'row', {
-      name: '3 1602321990 JBB VIENNESE ROAST 2 KG 87.07 CHEDP.BB.2025.NOMATCH This CHED reference cannot be found on the customs declaration. Please check that the reference is correct. No HMI - GMS No match - CHED cannot be found'
+      name: '3 1602321990 JBB VIENNESE ROAST 2 KG 87.07 CHEDP.BB.2025.NOMATCH Document not found Document reference CHEDP.BB.2025.NOMATCH cannot be found. Check the reference is correct. No HMI - GMS No match - CHED cannot be found'
     })
   ).toBeInTheDocument()
 

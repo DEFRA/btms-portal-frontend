@@ -393,7 +393,7 @@ test('a split consignment without a matching document', () => {
               match: false,
               decision: '',
               decisionDetail: 'No match - CHED cannot be found',
-              decisionReason: 'CHED mismatch',
+              decisionReason: null,
               authority: {
                 text: 'APHA',
                 value: 'APHA'
@@ -498,7 +498,7 @@ test('an MRN, with no CHED, with no documents', () => {
               checkCode: 'H220',
               decision: '',
               decisionDetail: 'No match - CHED cannot be found',
-              decisionReason: 'reasons',
+              decisionReason: null,
               authority: {
                 text: 'HMI - GMS',
                 value: 'HMI'
@@ -1689,7 +1689,7 @@ test('an MRN, with HMI authorities', () => {
               checkCode: 'H218',
               decision: '',
               decisionDetail: 'No match - CHED cannot be found',
-              decisionReason: 'reasons',
+              decisionReason: null,
               authority: {
                 text: 'HMI - SMS',
                 value: 'HMI'
@@ -1725,7 +1725,7 @@ test('an MRN, with HMI authorities', () => {
               checkCode: 'H220',
               decision: '',
               decisionDetail: 'No match - CHED cannot be found',
-              decisionReason: 'reasons',
+              decisionReason: null,
               authority: {
                 text: 'HMI - GMS',
                 value: 'HMI'

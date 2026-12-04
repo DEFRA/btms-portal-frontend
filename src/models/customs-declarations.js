@@ -262,7 +262,11 @@ const getIuuReference = (missingIuuNotification, commodity, isTracesIuuDecision)
   return missingIuuNotification || isTracesIuuDecision ? getIuuDocRefFromCommodity(commodity) : null
 }
 
-const getDecisionReason = (missingIuuNotification, iuuNotificationReference, decision) => {
+const getDecisionReason = (missingIuuNotification, iuuNotificationReference, decision, activeL1NoMatchDetails) => {
+  if (activeL1NoMatchDetails) {
+    return null
+  }
+
   return missingIuuNotification ? missingIuuNotificationReason(iuuNotificationReference) : decision.decisionReason
 }
 
@@ -361,7 +365,7 @@ const mapCommodity = (commodity, context) => {
         isAllDecisionCodesAreNoMatch(clearanceDecisions),
         isIuuRelatedChedpCheck(clearanceDecisions)
       ),
-      decisionReason: getDecisionReason(missingIuuNotification, iuuNotificationReference, decision),
+      decisionReason: getDecisionReason(missingIuuNotification, iuuNotificationReference, decision, activeL1NoMatchDetails),
       authority: {
         text: checkCodeToAuthorityNameMapping[decision.checkCode] || checkCodeToAuthorityMapping[decision.checkCode],
         value: checkCodeToAuthorityMapping[decision.checkCode]
