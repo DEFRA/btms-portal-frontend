@@ -175,11 +175,11 @@ const relatedImportDeclarations = {
 const emptyResourceEvents = []
 
 
-const createTracesChed = (identifier, updated) => ({
+const createTracesChed = (identifier, updated, documentStatusCode = '1') => ({
   ched: {
     exchangedDocument: {
       identifier,
-      documentStatusCode: '1',
+      documentStatusCode,
       secondSignatoryAuthentication: {
         typeCode: '1',
         includedClause: [
@@ -724,7 +724,11 @@ test('does not show TRACES CHED section when feature flag is disabled', async ()
   ).not.toBeInTheDocument()
 })
 
-test('shows the decision on TRACES CHED commodity rows when feature flag is enabled', async () => {
+test.each([
+  { documentStatusCode: '1', status: 'New', expectedDecision: 'Decision not given' },
+  { documentStatusCode: '42', status: 'In progress', expectedDecision: 'Decision not given' },
+  { documentStatusCode: '70', status: 'Validated', expectedDecision: 'Acceptable for free circulation' }
+])('shows "$expectedDecision" on commodity rows of a TRACES CHED matched to an MRN when its status is $status', async ({ documentStatusCode, expectedDecision }) => {
   config.set('isTracesChedsEnabled', true)
 
   const relatedImportDeclarationsWithTracesChed = {
@@ -732,7 +736,7 @@ test('shows the decision on TRACES CHED commodity rows when feature flag is enab
     importPreNotifications: [],
     goodsVehicleMovements: [],
     cheds: [
-      createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z')
+      createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z', documentStatusCode)
     ]
   }
 
@@ -746,12 +750,9 @@ test('shows the decision on TRACES CHED commodity rows when feature flag is enab
 
   globalJsdom(payload)
 
-  expect(
-    getByRole(document.body, 'group', { name: 'CHEDA.GB.2025.0000001' })
-  ).toBeInTheDocument()
   const tracesChedDetails = getByRole(document.body, 'group', { name: 'CHEDA.GB.2025.0000001' })
   const decisionCell = within(tracesChedDetails).getAllByRole('cell')[5]
-  expect(decisionCell).toHaveTextContent('Acceptable for free circulation')
+  expect(decisionCell).toHaveTextContent(expectedDecision)
 })
 
 test('shows linked customs declarations for a TRACES CHED search when feature flag is enabled', async () => {

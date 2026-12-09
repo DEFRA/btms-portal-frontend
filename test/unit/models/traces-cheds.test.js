@@ -157,6 +157,7 @@ describe('#mapTracesCheds', () => {
         customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')],
         cheds: [
           createTracesChed('CHEDA.GB.2025.0000001', {
+            documentStatusCode: '70',
             tradeLineItems: [
               createTradeLineItem({ sequenceNumeric: 1 }),
               createTradeLineItem({ sequenceNumeric: 2 })
@@ -199,6 +200,7 @@ describe('#mapTracesCheds', () => {
           customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')],
           cheds: [
             createTracesChed('CHEDA.GB.2025.0000001', {
+              documentStatusCode: '70',
               tradeLineItems: [createTradeLineItem({ sequenceNumeric: 1 })],
               secondSignatoryAuthentication: createClearanceSignatory([
                 { identifier: 'DECISION_CONCLUSION', content }
@@ -218,6 +220,7 @@ describe('#mapTracesCheds', () => {
         customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')],
         cheds: [
           createTracesChed('CHEDA.GB.2025.0000001', {
+            documentStatusCode: '70',
             tradeLineItems: [createTradeLineItem({ sequenceNumeric: 1 })],
             secondSignatoryAuthentication: createClearanceSignatory([
               { identifier: 'DECISION_CONCLUSION', content: 'SOME_NEW_CONCLUSION' }
@@ -255,6 +258,56 @@ describe('#mapTracesCheds', () => {
 
       expect(mapTracesCheds(searchResults, 'CHEDA.GB.2025.0000001')[0].commodities).toEqual([
         expect.objectContaining({ decision: 'Decision not given' })
+      ])
+    })
+
+    test.each([
+      { chedStatus: '1', chedStatusDescription: 'NEW' },
+      { chedStatus: '42', chedStatusDescription: 'IN PROGRESS' },
+      { chedStatus: 1, chedStatusDescription: 'NEW (numeric code)' },
+      { chedStatus: 42, chedStatusDescription: 'IN PROGRESS (numeric code)' }
+    ])('should show Decision not given when CHED is $chedStatusDescription and is matched to an MRN', ({ chedStatus }) => {
+      const searchResults = {
+        customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')],
+        cheds: [
+          createTracesChed('CHEDA.GB.2025.0000001', {
+            documentStatusCode: chedStatus,
+            tradeLineItems: [
+              createTradeLineItem({ sequenceNumeric: 1 }),
+              createTradeLineItem({ sequenceNumeric: 2 })
+            ],
+            secondSignatoryAuthentication: createClearanceSignatory([
+              { identifier: 'DECISION_CONCLUSION', content: 'ACCEPTABLE_FOR_FREE_CIRCULATION' }
+            ])
+          })
+        ]
+      }
+
+      expect(mapTracesCheds(searchResults, '24GB0Z8WEJ9ZBTL73B')[0].commodities.map(({ decision }) => decision)).toEqual([
+        'Decision not given',
+        'Decision not given'
+      ])
+    })
+
+    test.each([
+      { chedStatus: '70', chedStatusDescription: 'VALIDATED', expected: 'Acceptable for free circulation' },
+      { chedStatus: '41', chedStatusDescription: 'REJECTED', expected: 'Acceptable for free circulation' }
+    ])('should show the DECISION_CONCLUSION when CHED is $chedStatusDescription and is matched to an MRN', ({ chedStatus, expected }) => {
+      const searchResults = {
+        customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')],
+        cheds: [
+          createTracesChed('CHEDA.GB.2025.0000001', {
+            documentStatusCode: chedStatus,
+            tradeLineItems: [createTradeLineItem({ sequenceNumeric: 1 })],
+            secondSignatoryAuthentication: createClearanceSignatory([
+              { identifier: 'DECISION_CONCLUSION', content: 'ACCEPTABLE_FOR_FREE_CIRCULATION' }
+            ])
+          })
+        ]
+      }
+
+      expect(mapTracesCheds(searchResults, '24GB0Z8WEJ9ZBTL73B')[0].commodities).toEqual([
+        expect.objectContaining({ decision: expected })
       ])
     })
 
