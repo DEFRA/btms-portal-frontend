@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v6
 
       - name: Build and Publish
-        uses: DEFRA/cdp-build-action/build@d9a6254a56543da37212a06c2da589b4a904be54
+        uses: DEFRA/cdp-build-action/build@93f1ab34aafe1d7349c33e83b30c1a03e8e455fd
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
