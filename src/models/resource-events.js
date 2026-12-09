@@ -263,6 +263,19 @@ const mapTracesChedResourceEvent = (resourceMessage) => {
 }
 
 const mapChedReservation = (resourceMessage) => {
+  if (resourceMessage.operation === 'Deleted') {
+    return {
+      eventType: EVENT_TYPE.QUANTITY_MANAGEMENT,
+      eventTitle: 'Quantity Management',
+      source: EVENT_SOURCE.TRACES_QUANTITY_MANAGEMENT,
+      status: quantityStatusDescriptions['Deleted'],
+      unsuccessfulReason: null,
+      chedReference: resourceMessage?.resourceId?.split("_")?.at(0),
+      created: resourceMessage?.timestamp,
+      commodities: []
+    }
+  }
+
   const resource = resourceMessage?.resource
   const unsuccessfulReason = QUANTITY_RESERVATION_UNSUCCESSFUL_REASON_DECISION[resource?.reservation?.unsuccessfulReason]
 
