@@ -488,3 +488,32 @@ test('maps Iuu Notification Resource Event with no IUU option', () => {
   expect(result[0].status).toBe('In Progress')
   expect(result[0].statusClass).toBe('govuk-tag--yellow')
 })
+
+test('maps Gmr Resource Event', () => {
+  const resourceEvents = [{
+    resourceType: 'Gmr',
+    message: JSON.stringify({
+      resource: {
+        id: 'GMRZ1A2B3C4D5',
+        state: 'EMBARKED',
+        plannedCrossing: { routeId: 'GBRFDPORT', departsAt: '2026-12-07T20:00:00' },
+        checkedInCrossing: { routeId: 'GBRFDPORT', arrivesAt: '2026-12-09T14:30:00' },
+        actualCrossing: { routeId: 'GBRFDPORT', arrivesAt: '2026-12-09T15:00:00' },
+        updatedSource: '2026-12-07T21:05:00.000Z'
+      }
+    })
+  }]
+
+  const result = mapResourceEvents('24GB0Z8WEJ9ZBTL73A', undefined, resourceEvents)
+
+  expect(result).toEqual([{
+    eventType: 'Gmr',
+    eventTitle: 'GMRZ1A2B3C4D5',
+    source: 'GVMS to BTMS',
+    state: 'EMBARKED',
+    plannedDeparture: '2026-12-07T20:00:00',
+    checkedInArrival: '2026-12-09T14:30:00',
+    timeOfArrival: '2026-12-09T15:00:00',
+    created: '2026-12-07T21:05:00.000Z'
+  }])
+})

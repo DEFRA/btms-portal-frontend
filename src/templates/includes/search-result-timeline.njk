@@ -8,6 +8,7 @@
 {% from "../macros/search-result-timeline-ched.njk" import chedEvent %}
 {% from "../macros/search-result-timeline-quantity-management.njk" import quantityManagement %}
 {% from "../macros/search-result-timeline-fis-notification.njk" import fisNotificationEvent %}
+{% from "../macros/search-result-timeline-gmr.njk" import gmrEvent %}
 
 <div class="btms-timelines">
   {% if timelineEvents.length > 1 %}
@@ -60,6 +61,8 @@
         {% set eventHtml = quantityManagement(timelineEvent) %}
       {% elif timelineEvent.eventType === 'FisNotification' %}
         {% set eventHtml = fisNotificationEvent(timelineEvent) %}
+      {% elif timelineEvent.eventType === 'Gmr' %}
+        {% set eventHtml = gmrEvent(timelineEvent) %}
       {% endif %}
 
       {% set timelineItems = (timelineItems.push(

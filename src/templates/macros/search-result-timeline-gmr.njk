@@ -1,0 +1,28 @@
+{% macro gmrEvent(timelineEvent) %}
+  {% if timelineEvent.plannedDeparture %}
+    <div class="timeline-detail-row">
+      <span class="timeline-detail-label">Planned departure</span>
+      <time datetime="{{ timelineEvent.plannedDeparture }}">{{ timelineEvent.plannedDeparture | date("DD MMMM yyyy, HH:mm:ss") }}</time>
+    </div>
+  {% endif %}
+  {% if timelineEvent.checkedInArrival %}
+    <div class="timeline-detail-row">
+      <span class="timeline-detail-label">Checked In</span>
+      <time datetime="{{ timelineEvent.checkedInArrival }}">{{ timelineEvent.checkedInArrival | date("DD MMMM yyyy, HH:mm:ss") }}</time>
+    </div>
+  {% endif %}
+  {% if timelineEvent.timeOfArrival %}
+    <div class="timeline-detail-row">
+      <span class="timeline-detail-label">Actual arrival time</span>
+      <time datetime="{{ timelineEvent.timeOfArrival }}">{{ timelineEvent.timeOfArrival | date("DD MMMM yyyy, HH:mm:ss") }}</time>
+    </div>
+  {% endif %}
+  <div class="timeline-detail-row">
+    <span class="timeline-detail-label">Status</span>
+    <span>{{ timelineEvent.state }}</span>
+  </div>
+  <div class="timeline-detail-row">
+    <span class="timeline-detail-label">Updated</span>
+    <time datetime="{{ timelineEvent.created }}">{% if timelineEvent.created %}{{ timelineEvent.created | date("DD MMMM yyyy, HH:mm:ss") }}{% endif %}</time>
+  </div>
+{% endmacro %}
