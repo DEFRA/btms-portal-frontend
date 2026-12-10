@@ -244,3 +244,35 @@ vulnerabilities:
       Vulnerable tar (7.5.22) is bundled inside npm itself, not the
       application. Cannot be upgraded via package.json overrides; a fix
       requires the base image to ship a newer npm version.
+
+  - id: CVE-2026-144291
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/glob/package.json
+    reason: >
+      Vulnerable glob (13.0.6) is bundled inside npm itself, not the
+      application. Cannot be upgraded via package.json overrides; a fix
+      (glob 14.0.6) requires the base image to ship a newer npm version.
+
+  - id: CVE-2026-140118
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/tar/package.json
+    reason: >
+      Vulnerable tar (7.5.22) is bundled inside npm itself, not the
+      application. Cannot be upgraded via package.json overrides; a fix
+      (tar 8.0.0) requires the base image to ship a newer npm version.
+
+  - id: CVE-2026-140119
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/tar/package.json
+    reason: >
+      Vulnerable tar (7.5.22) is bundled inside npm itself, not the
+      application. Cannot be upgraded via package.json overrides; a fix
+      (tar 8.0.0) requires the base image to ship a newer npm version.
+
+  - id: CVE-2026-140229
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/tar/package.json
+    reason: >
+      Vulnerable tar (7.5.22) is bundled inside npm itself, not the
+      application. Cannot be upgraded via package.json overrides; a fix
+      (tar 8.0.0) requires the base image to ship a newer npm version.
