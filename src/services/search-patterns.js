@@ -2,7 +2,7 @@ import { config } from '../config/config.js'
 
 const enableIuuSearch = config.get('isIuuSearchEnabled')
 
-const iuuReferencePattern = /^GBN-FIS-[0-9]{2}-[0-9A-HJKMNP-TV-Z]{6}$/
+const iuuReferencePattern = /^GBN-FIS-\d{2}-[0-9A-HJKMNP-TV-Z]{6}$/
 
 export const searchKeys = {
   MRN: 'mrn',

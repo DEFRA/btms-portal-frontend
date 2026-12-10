@@ -417,7 +417,7 @@ test('redirects to search results page if valid IUU search term', async () => {
   searchPatterns.push(
     {
       key: searchKeys.IUU_REFERENCE,
-      pattern: /^GBN-FIS-[0-9]{2}-[0-9A-HJKMNP-TV-Z]{6}$/,
+      pattern: /^GBN-FIS-\d{2}-[0-9A-HJKMNP-TV-Z]{6}$/,
       description: 'IUU Reference'
     })
 
