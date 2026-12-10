@@ -1043,6 +1043,47 @@ test('shows timeline for unmatched CHED', async () => {
   expect(mrnTimelines[0].hasAttribute('hidden')).toBeFalsy()
 })
 
+test('shows a GMR event on the CHED timeline when the GMR is tagged with that CHED', async () => {
+  const relatedImportDeclarations = {
+    customsDeclarations: [],
+    importPreNotifications: [
+      createImportPreNotification('CHEDA.GB.2025.0000001', 'CVEDA', 'CANCELLED', '2025-04-22T16:55:17.330Z', '1', '0101', 'Equus asinus', '2')
+    ]
+  }
+
+  const gmrResourceEvent = {
+    resourceType: RESOURCE_TYPE.GMR,
+    message: JSON.stringify({
+      resource: {
+        id: 'GMRZ1A2B3C4D5',
+        state: 'EMBARKED',
+        plannedCrossing: { routeId: 'GBRFDPORT', departsAt: '2026-12-07T20:00:00' },
+        updatedSource: '2026-12-07T21:05:00.000Z'
+      }
+    })
+  }
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: relatedImportDeclarations })
+    .mockResolvedValueOnce({ payload: [...importPreNotificationResourceEvents, gmrResourceEvent] })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  const timelines = document.body.querySelectorAll('.govuk-tabs__panel .mrn-timeline')
+  expect(timelines.length).toBe(1)
+  expect(timelines[0].dataset.timeline_ref).toBe('CHEDA.GB.2025.0000001')
+
+  const sources = Array.from(timelines[0].querySelectorAll('.btms-timeline-event-source')).map(source => source.innerHTML)
+  expect(sources).toContain('GVMS to BTMS')
+
+  const titles = Array.from(timelines[0].querySelectorAll('.moj-timeline__title span:nth-child(1)')).map(title => title.innerHTML)
+  expect(titles).toContain('GMRZ1A2B3C4D5')
+})
+
 test('handles upstream errors when retrieving resource events for unmatched CHED', async () => {
   const customsDeclarations = []
 
