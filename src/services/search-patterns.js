@@ -2,6 +2,8 @@ import { config } from '../config/config.js'
 
 const enableIuuSearch = config.get('isIuuSearchEnabled')
 
+const iuuReferencePattern = /^GBN-FIS-[0-9]{2}-[0-9A-HJKMNP-TV-Z]{6}$/
+
 export const searchKeys = {
   MRN: 'mrn',
   CHED_ID: 'chedId',
@@ -19,7 +21,7 @@ export const searchKeys = {
 // only includes IUU references when isIuuSearchEnabled is on
 export const fisNotificationSearchPattern = {
   key: searchKeys.IUU_REFERENCE,
-  pattern: /^IUU\.[A-Z]{2}\.2\d{3}\.\d{7}$/,
+  pattern: iuuReferencePattern,
   description: 'FIS'
 }
 
@@ -61,7 +63,7 @@ export const searchPatterns = [
   },
   ...enableIuuSearch ? [{
     key: searchKeys.IUU_REFERENCE,
-    pattern: /^IUU\.[A-Z]{2}\.2\d{3}\.\d{7}$/,
+    pattern: iuuReferencePattern,
     description: 'IUU Reference'
   }] : []
 ]

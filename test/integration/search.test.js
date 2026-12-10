@@ -392,7 +392,7 @@ test('allows IUU search option when isIuuSearchEnabled feature flag is enabled',
 
   const iuuSearchExample = Array.from(
     document.querySelectorAll('details.govuk-details div.govuk-details__text ul.govuk-list li'))
-    .find(exampleElement => exampleElement.textContent === 'IUU, IUU.GB.2026.1234567')
+    .find(exampleElement => exampleElement.textContent === 'IUU, GBN-FIS-26-1A2B3C')
   expect(iuuSearchExample).toBeInTheDocument()
 })
 
@@ -402,7 +402,7 @@ test('redirects to default vrn trn search if IUU search is not enabled', async (
 
   const { statusCode, headers } = await server.inject({
     method: 'get',
-    url: `${paths.SEARCH}?${queryStringParams.SEARCH_TERM}=IUU.GB.2026.1234567`,
+    url: `${paths.SEARCH}?${queryStringParams.SEARCH_TERM}=GBN-FIS-26-1A2B3C`,
     auth: {
       strategy: 'session',
       credentials
@@ -410,14 +410,14 @@ test('redirects to default vrn trn search if IUU search is not enabled', async (
   })
 
   expect(statusCode).toBe(302)
-  expect(headers.location).toBe(`${paths.VRN_TRN_SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=IUU.GB.2026.1234567`)
+  expect(headers.location).toBe(`${paths.VRN_TRN_SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=GBN-FIS-26-1A2B3C`)
 })
 
 test('redirects to search results page if valid IUU search term', async () => {
   searchPatterns.push(
     {
       key: searchKeys.IUU_REFERENCE,
-      pattern: /^IUU\.[A-Z]{2}\.2\d{3}\.\d{7}$/,
+      pattern: /^GBN-FIS-[0-9]{2}-[0-9A-HJKMNP-TV-Z]{6}$/,
       description: 'IUU Reference'
     })
 
@@ -426,7 +426,7 @@ test('redirects to search results page if valid IUU search term', async () => {
 
   const { statusCode, headers } = await server.inject({
     method: 'get',
-    url: `${paths.SEARCH}?${queryStringParams.SEARCH_TERM}=IUU.GB.2026.1234567`,
+    url: `${paths.SEARCH}?${queryStringParams.SEARCH_TERM}=GBN-FIS-26-1A2B3C`,
     auth: {
       strategy: 'session',
       credentials
@@ -434,5 +434,5 @@ test('redirects to search results page if valid IUU search term', async () => {
   })
 
   expect(statusCode).toBe(302)
-  expect(headers.location).toBe(`${paths.SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=IUU.GB.2026.1234567`)
+  expect(headers.location).toBe(`${paths.SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=GBN-FIS-26-1A2B3C`)
 })
