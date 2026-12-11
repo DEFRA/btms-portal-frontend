@@ -431,7 +431,7 @@ test('Should show error if Traces CHED query fails', async () => {
 })
 
 describe('FIS Notifications', () => {
-  const FIS_REFERENCE = 'IUU.GB.2026.1234567'
+  const FIS_REFERENCE = 'GBN-FIS-26-1A2B3C'
 
   const renderAdminMessages = async (query = '') => {
     const server = await initialiseServer()

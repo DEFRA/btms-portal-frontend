@@ -2460,7 +2460,7 @@ test('redirects to search page when IUU search is disabled', async () => {
 
   const { statusCode, headers } = await server.inject({
     method: 'get',
-    url: `${paths.SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=IUU.GB.2026.0000001`,
+    url: `${paths.SEARCH_RESULT}?${queryStringParams.SEARCH_TERM}=GBN-FIS-26-1A2B3C`,
     auth: {
       strategy: 'session',
       credentials

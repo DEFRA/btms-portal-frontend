@@ -46,7 +46,7 @@ test.each([
   ['26GB^TEST990800000', false],
   ['26GBTEST990800000', false],
   ['26GBTEST99080000011', false],
-  ['IUU.GB.2026.0000001', false]
+  ['GBN-FIS-26-1A2B3C', false]
 ])('The search pattern test for %s should equal %s', (search, expected) => {
   const searchPattern = searchPatterns.find(({ pattern }) =>
     pattern.test(search)
@@ -71,15 +71,26 @@ describe('The full CHED reference patterns used by the search service', () => {
 })
 
 test.each([
-  ['IUU.GB.2026.1234567', true],
-  ['IUU.FR.2026.0000001', true],
-  ['IUU.G.2026.1234567', false],
-  ['IUU.GBR.2026.1234567', false],
-  ['IUU.gb.2026.1234567', false],
-  ['IUU.GB.1026.1234567', false],
-  ['IUU.GB.2026.123456', false],
-  ['IUU.GB.2026.12345678', false],
-  ['IUUGB20261234567', false],
+  ['GBN-FIS-26-1A2B3C', true],
+  ['GBN-FIS-26-000000', true],
+  ['GBN-FIS-99-ZZZZZZ', true],
+  ['GBN-FIS-26-ABCDEF', true],
+  ['GBN-FIS-26-HJKMNP', true],
+  ['GBN-FIS-26-QRSTVW', true],
+  ['GBN-FIS-26-XYZ123', true],
+  ['GBN-FIS-26-1A2B3I', false],
+  ['GBN-FIS-26-1A2B3L', false],
+  ['GBN-FIS-26-1A2B3O', false],
+  ['GBN-FIS-26-1A2B3U', false],
+  ['GBN-FIS-26-1a2b3c', false],
+  ['GBN-FIS-26-1A2B3', false],
+  ['GBN-FIS-26-1A2B3C4', false],
+  ['GBN-FIS-2026-1A2B3C', false],
+  ['GBN-FIS-6-1A2B3C', false],
+  ['GBN-FIS-AB-1A2B3C', false],
+  ['gbn-fis-26-1A2B3C', false],
+  ['GBNFIS261A2B3C', false],
+  ['IUU.GB.2026.1234567', false],
   ['CHEDP.GB.2026.1234567', false]
 ])('The FIS Notification search pattern test for %s should equal %s', (search, expected) => {
   expect(fisNotificationSearchPattern.pattern.test(search)).toBe(expected)
@@ -87,7 +98,7 @@ test.each([
 
 test('FIS Notification references are not matched by the main search patterns when isIuuSearchEnabled is off', () => {
   expect(
-    searchPatterns.find(({ pattern }) => pattern.test('IUU.GB.2026.1234567'))
+    searchPatterns.find(({ pattern }) => pattern.test('GBN-FIS-26-1A2B3C'))
   ).toBeUndefined()
 })
 
@@ -98,7 +109,7 @@ test('Should match IUU pattern when isIuuSearchEnabled flag is enabled', async (
   const { searchPatterns } = await import('../../../src/services/search-patterns.js')
 
   const searchPattern = searchPatterns.find(({ pattern }) =>
-    pattern.test('IUU.GB.2026.0000001')
+    pattern.test('GBN-FIS-26-1A2B3C')
   )
 
   expect(searchPattern).toBeDefined()
