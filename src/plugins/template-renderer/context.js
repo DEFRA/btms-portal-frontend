@@ -28,15 +28,15 @@ const signOutLink = {
   href: paths.SIGN_OUT
 }
 
-const reportingPagePaths = [
+const reportingPagePaths = new Set([
   paths.REPORTING,
   paths.REPORTING_CHARTS,
   paths.REPORTING_LEVEL_MATCHING,
   paths.REPORTING_DATA_EXPORT
-]
+])
 
 const getNavigation = (pathname, isAdminUser) => {
-  const isReportingPage = reportingPagePaths.includes(pathname)
+  const isReportingPage = reportingPagePaths.has(pathname)
 
   const commonNavigationItems = [
     {
