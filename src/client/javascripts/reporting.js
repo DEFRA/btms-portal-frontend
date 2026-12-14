@@ -1,35 +1,5 @@
 import { DatePicker } from '@ministryofjustice/frontend'
-import { createAll, Tabs } from 'govuk-frontend'
 import Chart from 'chart.js/auto'
-
-createAll(Tabs)
-
-const makeTabActive = (tabId) => {
-  const panel = document.getElementById(tabId)
-  const tab = document.getElementById(`tab_${tabId}`)
-
-  if (!panel || !tab) {
-    return
-  }
-
-  panel.id = ''
-  tab.click()
-  panel.id = tabId
-  panel.setAttribute('class', 'govuk-tabs__panel')
-}
-
-export const preventScroll = () => {
-  const url = new URL(window.location.href)
-  const tab = url.searchParams.get('tab')
-
-  if (
-    tab === 'charts-view' ||
-    tab === 'level-matching-view' ||
-    tab === 'data-export-view'
-  ) {
-    makeTabActive(tab)
-  }
-}
 
 const hideTables = () => {
   const tables = document.querySelectorAll('table')
@@ -57,7 +27,6 @@ const initCharts = () => {
   charts.forEach((chart) => {
     const datasets = getJSON(`${chart}-data`)
     const element = document.getElementById(chart)
-
     new Chart(element, {
       type: 'line',
       data: {
@@ -115,42 +84,13 @@ const initCharts = () => {
   })
 }
 
-const setLinkHrefs = (href) => {
-  const links = document.querySelectorAll('#shortcuts a')
-  const tabInput = document.getElementById('tab')
-
-  const { hash } = new URL(href)
-  if (hash) {
-    tabInput.value = hash.replace('#', '')
-
-    links.forEach((link) => {
-      const linkUrl = new URL(link.href)
-      linkUrl.searchParams.set('tab', hash.replace('#', ''))
-      link.href = linkUrl.toString()
-    })
-  }
-}
-
-export const initTabsHook = () => {
-  setLinkHrefs(window.location.href)
-
-  const tabs = [
-    document.getElementById('tab_summary-view'),
-    document.getElementById('tab_charts-view'),
-    document.getElementById('tab_level-matching-view'),
-    document.getElementById('tab_data-export-view')
-  ].filter(Boolean)
-  tabs.forEach((tab) =>
-    tab.addEventListener('click', (event) => setLinkHrefs(event.target.href))
-  )
-}
-
 const initReporting = () => {
-  preventScroll()
-  hideTables()
   initDatePickers()
-  initCharts()
-  initTabsHook()
+
+  if (document.getElementById('chart-labels')) {
+    hideTables()
+    initCharts()
+  }
 }
 
 window.BTMS = window.BTMS || {}
