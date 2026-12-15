@@ -3061,6 +3061,45 @@ test('orders GMR events among the other timeline events by updatedSource', async
   expect(labels[2]).toContain('CDS clearance request')
 })
 
+test('shows a GMR once on the MRN timeline when it is also linked to a TRACES CHED', async () => {
+  config.set('isTracesChedsEnabled', true)
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: { ...gmrTimelineSearchResults(), cheds: [createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z')] } })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  expect(getAllByText(document.body, 'GVMS to BTMS')).toHaveLength(1)
+  expect(timelineLabels().filter(label => label.includes('GMRZ1A2B3C4D5'))).toHaveLength(1)
+})
+
+test('keeps separate GMR updates when a TRACES CHED shares the GMR', async () => {
+  config.set('isTracesChedsEnabled', true)
+
+  const openedGmr = { id: gmr.id, state: 'OPEN', plannedCrossing: gmr.plannedCrossing, updatedSource: '2026-12-07T20:00:00.000Z' }
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: { ...gmrTimelineSearchResults(), cheds: [createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z')] } })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+    .mockResolvedValueOnce({ payload: [...gmrResourceEvents(openedGmr), ...gmrResourceEvents(gmr)] })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  expect(getAllByText(document.body, 'GVMS to BTMS')).toHaveLength(2)
+  expect(getAllByText(document.body, 'OPEN')).toHaveLength(1)
+  expect(getAllByText(document.body, 'EMBARKED')).toHaveLength(1)
+})
+
 const clearanceRequestResourceEvent = (messageSentAt) => ({
   resourceType: 'CustomsDeclaration',
   subResourceType: 'ClearanceRequest',
