@@ -20,7 +20,8 @@ export const RESOURCE_TYPE = {
   PROCESSING_ERROR: 'ProcessingError',
   TRACES_CHED: 'TracesChed',
   CHED_RESERVATION: 'ChedReservation',
-  IUU_NOTIFICATION: 'IuuNotification'
+  IUU_NOTIFICATION: 'IuuNotification',
+  GMR: 'Gmr'
 }
 
 const SUB_RESOURCE_TYPE = {
@@ -36,7 +37,8 @@ const EVENT_SOURCE_DESCRIPTIONS = {
   BTMS_TO_CDS: 'BTMS to CDS',
   TRACES_TO_BTMS: 'TRACES to BTMS',
   TRACES_QUANTITY_MANAGEMENT: 'TRACES to BTMS',
-  FIS_TO_BTMS: 'FIS to BTMS'
+  FIS_TO_BTMS: 'FIS to BTMS',
+  GVMS_TO_BTMS: 'GVMS to BTMS'
 }
 
 const EVENT_SOURCE = {
@@ -48,7 +50,8 @@ const EVENT_SOURCE = {
   PROCESSING_ERROR: EVENT_SOURCE_DESCRIPTIONS.BTMS_TO_CDS,
   TRACES_CHED: EVENT_SOURCE_DESCRIPTIONS.TRACES_TO_BTMS,
   TRACES_QUANTITY_MANAGEMENT: EVENT_SOURCE_DESCRIPTIONS.TRACES_QUANTITY_MANAGEMENT,
-  IUU_NOTIFICATION: EVENT_SOURCE_DESCRIPTIONS.FIS_TO_BTMS
+  IUU_NOTIFICATION: EVENT_SOURCE_DESCRIPTIONS.FIS_TO_BTMS,
+  GMR: EVENT_SOURCE_DESCRIPTIONS.GVMS_TO_BTMS
 }
 
 const EVENT_TYPE = {
@@ -59,7 +62,8 @@ const EVENT_TYPE = {
   CDS_FINALISATION: 'CdsFinalisation',
   CHED: 'Ched',
   QUANTITY_MANAGEMENT: 'QuantityManagement',
-  FIS_NOTIFICATION: 'FisNotification'
+  FIS_NOTIFICATION: 'FisNotification',
+  GMR: 'Gmr'
 }
 
 const DECISION = {
@@ -314,6 +318,21 @@ const mapIuuNotificationResourceEvent = (resourceMessage) => {
   }
 }
 
+const mapGmrResourceEvent = (resourceMessage) => {
+  const gmr = resourceMessage?.resource
+
+  return {
+    eventType: EVENT_TYPE.GMR,
+    eventTitle: gmr?.id,
+    source: EVENT_SOURCE.GMR,
+    state: gmr?.state,
+    plannedDeparture: gmr?.plannedCrossing?.departsAt,
+    checkedInArrival: gmr?.checkedInCrossing?.arrivesAt,
+    timeOfArrival: gmr?.actualCrossing?.arrivesAt,
+    created: gmr?.updatedSource
+  }
+}
+
 const mapCustomsDeclarationSubResource = (subResourceType, resourceMessage) => {
   switch (subResourceType) {
     case (SUB_RESOURCE_TYPE.CLEARANCE_REQUEST):
@@ -362,6 +381,10 @@ export const mapResourceEvents = (mrn, chedRef, resourceEvents) => {
 
       if (resourceEvent.resourceType === RESOURCE_TYPE.IUU_NOTIFICATION) {
         mappedResourceEvents.push(mapIuuNotificationResourceEvent(resourceMessage))
+      }
+
+      if (resourceEvent.resourceType === RESOURCE_TYPE.GMR) {
+        mappedResourceEvents.push(mapGmrResourceEvent(resourceMessage))
       }
     } catch (error) {
       logger.warn(`Unable to parse and map timeline resource event for resource Id ${mrn || chedRef}. ERROR: ${error.message}`)
