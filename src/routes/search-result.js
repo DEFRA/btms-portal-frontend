@@ -58,6 +58,8 @@ const sortCreatedDescending = (a, b) => {
   return bCreatedTime - aCreatedTime
 }
 
+const dedupeEvents = (events) => [...new Map(events.map(event => [JSON.stringify(event), event])).values()]
+
 const getQuantityManagementEvents = async (declarationChedGroups, declaration) => {
   const quantityManagementEvents = []
 
@@ -111,10 +113,10 @@ const getEventsFromCustomsDeclarations = async (customsDeclarations, chedGroups,
 
       const fisNotificationEvents = showFisNotifications ? await getFisNotificationEvents(declaration) : []
 
-      const mrnEvents = declarationTimelineEvents
+      const mrnEvents = dedupeEvents(declarationTimelineEvents
         .concat(declarationChedEvents)
         .concat(quantityManagementEvents)
-        .concat(fisNotificationEvents)
+        .concat(fisNotificationEvents))
         .sort(sortCreatedDescending)
 
       customsDeclarationEvents.push({

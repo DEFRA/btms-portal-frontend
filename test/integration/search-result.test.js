@@ -2975,6 +2975,131 @@ test('does not show FIS notification events on the timeline when the feature fla
   expect(queryAllByText(document.body, 'FIS to BTMS')).toHaveLength(0)
 })
 
+const gmrResourceEvents = (gmr) => [{
+  resourceType: 'Gmr',
+  message: JSON.stringify({ resource: gmr })
+}]
+
+const gmr = {
+  id: 'GMRZ1A2B3C4D5',
+  state: 'EMBARKED',
+  plannedCrossing: { routeId: 'GBRFDPORT', departsAt: '2026-12-07T20:00:00' },
+  checkedInCrossing: { routeId: 'GBRFDPORT', arrivesAt: '2026-12-09T14:30:00' },
+  actualCrossing: { routeId: 'GBRFDPORT', arrivesAt: '2026-12-09T15:00:00' },
+  updatedSource: '2026-12-07T21:05:00.000Z'
+}
+
+const gmrTimelineSearchResults = () => ({
+  customsDeclarations: [createCustomsDeclaration('24GB0Z8WEJ9ZBTL73B', '5GB123456789000-BDOV123456', '2025-01-01T09:00:00.000Z')],
+  importPreNotifications: [],
+  iuus: []
+})
+
+test('shows GMR events on the timeline with every crossing that is set', async () => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: gmrTimelineSearchResults() })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  expect(getAllByText(document.body, 'GVMS to BTMS')).toHaveLength(1)
+
+  const timeline = document.querySelector('.btms-search-result-timeline')
+  expect(within(timeline).getByText('GMRZ1A2B3C4D5')).toBeInTheDocument()
+  expect(within(timeline).getByText('Planned departure')).toBeInTheDocument()
+  expect(within(timeline).getByText('Checked In')).toBeInTheDocument()
+  expect(within(timeline).getByText('Actual arrival time')).toBeInTheDocument()
+  expect(within(timeline).getByText('Status')).toBeInTheDocument()
+  expect(within(timeline).getByText('EMBARKED')).toBeInTheDocument()
+  expect(timeline.querySelector('time[datetime="2026-12-07T20:00:00"]')).not.toBeNull()
+  expect(timeline.querySelector('time[datetime="2026-12-09T14:30:00"]')).not.toBeNull()
+  expect(timeline.querySelector('time[datetime="2026-12-09T15:00:00"]')).not.toBeNull()
+})
+
+test('shows only the crossings a GMR has', async () => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: gmrTimelineSearchResults() })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents({ id: 'GMRZ1A2B3C4D5', state: 'OPEN', plannedCrossing: gmr.plannedCrossing, updatedSource: gmr.updatedSource }) })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  const timeline = document.querySelector('.btms-search-result-timeline')
+  expect(within(timeline).getByText('Planned departure')).toBeInTheDocument()
+  expect(within(timeline).queryByText('Checked In')).toBeNull()
+  expect(within(timeline).queryByText('Actual arrival time')).toBeNull()
+  expect(within(timeline).getByText('OPEN')).toBeInTheDocument()
+})
+
+test('orders GMR events among the other timeline events by updatedSource', async () => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: gmrTimelineSearchResults() })
+    .mockResolvedValueOnce({ payload: [
+      clearanceRequestResourceEvent('2026-12-07T21:06:00.000Z'),
+      ...gmrResourceEvents(gmr),
+      clearanceRequestResourceEvent('2026-12-07T20:30:00.000Z')
+    ] })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  const labels = timelineLabels()
+
+  expect(labels).toHaveLength(3)
+  expect(labels[0]).toContain('CDS clearance request')
+  expect(labels[1]).toContain('GMRZ1A2B3C4D5')
+  expect(labels[2]).toContain('CDS clearance request')
+})
+
+test('shows a GMR once on the MRN timeline when it is also linked to a TRACES CHED', async () => {
+  config.set('isTracesChedsEnabled', true)
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: { ...gmrTimelineSearchResults(), cheds: [createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z')] } })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  expect(getAllByText(document.body, 'GVMS to BTMS')).toHaveLength(1)
+  expect(timelineLabels().filter(label => label.includes('GMRZ1A2B3C4D5'))).toHaveLength(1)
+})
+
+test('keeps separate GMR updates when a TRACES CHED shares the GMR', async () => {
+  config.set('isTracesChedsEnabled', true)
+
+  const openedGmr = { id: gmr.id, state: 'OPEN', plannedCrossing: gmr.plannedCrossing, updatedSource: '2026-12-07T20:00:00.000Z' }
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: { ...gmrTimelineSearchResults(), cheds: [createTracesChed('CHEDA.GB.2025.0000001', '2025-06-01T09:30:00.000Z')] } })
+    .mockResolvedValueOnce({ payload: gmrResourceEvents(gmr) })
+    .mockResolvedValueOnce({ payload: [...gmrResourceEvents(openedGmr), ...gmrResourceEvents(gmr)] })
+
+  const { payload } = await injectSearchResult(searchResultUrl('24GB0Z8WEJ9ZBTL73B'))
+
+  globalJsdom(payload)
+
+  expect(getAllByText(document.body, 'GVMS to BTMS')).toHaveLength(2)
+  expect(getAllByText(document.body, 'OPEN')).toHaveLength(1)
+  expect(getAllByText(document.body, 'EMBARKED')).toHaveLength(1)
+})
+
 const clearanceRequestResourceEvent = (messageSentAt) => ({
   resourceType: 'CustomsDeclaration',
   subResourceType: 'ClearanceRequest',

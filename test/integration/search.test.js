@@ -392,7 +392,7 @@ test('allows IUU search option when isIuuSearchEnabled feature flag is enabled',
 
   const iuuSearchExample = Array.from(
     document.querySelectorAll('details.govuk-details div.govuk-details__text ul.govuk-list li'))
-    .find(exampleElement => exampleElement.textContent === 'IUU, GBN-FIS-26-1A2B3C')
+    .find(exampleElement => exampleElement.textContent === 'IUU, GBN-FIS-27-1A2B3C')
   expect(iuuSearchExample).toBeInTheDocument()
 })
 
