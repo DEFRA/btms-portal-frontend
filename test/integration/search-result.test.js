@@ -541,6 +541,14 @@ test('shows TRACES CHED placeholders when feature flag is enabled', async () => 
   expect(within(tracesChedDetails).queryByText('3600 KGM')).not.toBeInTheDocument()
   expect(within(tracesChedDetails).queryByText('3700 KGM')).not.toBeInTheDocument()
   expect(within(tracesChedDetails).getByText('03019985')).toBeInTheDocument()
+  expect(within(tracesChedDetails).getAllByRole('columnheader').map(({ textContent }) => textContent)).toEqual([
+    'Item number',
+    'Commodity code',
+    'Description',
+    'Quantity / Weight',
+    'Decision'
+  ])
+  expect(within(tracesChedDetails).getAllByRole('cell')).toHaveLength(5)
 })
 
 test('does not throw on load when TRACES CHEDs are shown and the MRN filter is still set up', async () => {
@@ -751,7 +759,7 @@ test.each([
   globalJsdom(payload)
 
   const tracesChedDetails = getByRole(document.body, 'group', { name: 'CHEDA.GB.2025.0000001' })
-  const decisionCell = within(tracesChedDetails).getAllByRole('cell')[5]
+  const decisionCell = within(tracesChedDetails).getAllByRole('cell')[4]
   expect(decisionCell).toHaveTextContent(expectedDecision)
 })
 
