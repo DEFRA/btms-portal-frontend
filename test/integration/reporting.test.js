@@ -90,6 +90,15 @@ const reportingData = {
   }
 }
 
+const summaryData = {
+  releases: { automatic: 70, manual: 5, total: 75 },
+  matches: { match: 180, noMatch: 1000, total: 1180 },
+  clearanceRequests: { unique: 75, total: 100 },
+  notifications: { chedA: 100, chedP: 50, chedPp: 25, chedD: 25, total: 200 },
+  tracesCheds: { chedA: 1, chedP: 2, chedPp: 3, chedD: 4, total: 10 },
+  chedReservations: { unreserved: 1, reserved: 2, consumed: 3, unsuccessful: 4, deleted: 5, total: 10 }
+}
+
 test('reporting data', async () => {
   jest
     .useFakeTimers({ doNotFake: ['nextTick'] })
@@ -98,7 +107,7 @@ test('reporting data', async () => {
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: provider })
-    .mockResolvedValueOnce({ payload: reportingData })
+    .mockResolvedValueOnce({ payload: summaryData })
 
   const server = await initialiseServer()
   const credentials = await setupAuthedUserSession(server)
@@ -279,35 +288,11 @@ test('reporting data', async () => {
 
   const [apiURL] = wreck.get.mock.calls[2]
 
-  const { searchParams } = new URL(apiURL)
+  const { pathname, searchParams } = new URL(apiURL)
+  expect(pathname).toMatch(/\/summary$/)
+  expect([...searchParams.keys()]).toEqual(['from', 'to'])
   expect(searchParams.get('from')).toBe('2025-09-08T00:00:00.000Z')
   expect(searchParams.get('to')).toBe('2025-09-09T00:00:00.000Z')
-  expect(searchParams.getAll('intervals')).toEqual([
-    '2025-09-08T01:00:00.000Z',
-    '2025-09-08T02:00:00.000Z',
-    '2025-09-08T03:00:00.000Z',
-    '2025-09-08T04:00:00.000Z',
-    '2025-09-08T05:00:00.000Z',
-    '2025-09-08T06:00:00.000Z',
-    '2025-09-08T07:00:00.000Z',
-    '2025-09-08T08:00:00.000Z',
-    '2025-09-08T09:00:00.000Z',
-    '2025-09-08T10:00:00.000Z',
-    '2025-09-08T11:00:00.000Z',
-    '2025-09-08T12:00:00.000Z',
-    '2025-09-08T13:00:00.000Z',
-    '2025-09-08T14:00:00.000Z',
-    '2025-09-08T15:00:00.000Z',
-    '2025-09-08T16:00:00.000Z',
-    '2025-09-08T17:00:00.000Z',
-    '2025-09-08T18:00:00.000Z',
-    '2025-09-08T19:00:00.000Z',
-    '2025-09-08T20:00:00.000Z',
-    '2025-09-08T21:00:00.000Z',
-    '2025-09-08T22:00:00.000Z',
-    '2025-09-08T23:00:00.000Z',
-    '2025-09-09T00:00:00.000Z'
-  ])
 
   expect(document.title).toBe(
     'BTMS reporting data - Border Trade Matching Service'
@@ -347,10 +332,10 @@ test('today up to this minute', async () => {
     .setSystemTime(new Date('2025-09-18:10:30'))
 
   const reportingData = {
-    releases: { intervals: [] },
-    matches: { intervals: [] },
-    clearanceRequests: { intervals: [] },
-    notifications: { intervals: [] }
+    releases: { automatic: 0, manual: 0, total: 0 },
+    matches: { match: 0, noMatch: 0, total: 0 },
+    clearanceRequests: { unique: 0, total: 0 },
+    notifications: { chedA: 0, chedP: 0, chedPp: 0, chedD: 0, total: 0 }
   }
 
   wreck.get

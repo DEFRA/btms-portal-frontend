@@ -204,6 +204,35 @@ const mapLevelReport = (reportType, reportHeading, total, levelFigures) => {
   }
 }
 
+const buildTiles = (report, totals) =>
+  keys[report].map((type) => ({
+    type,
+    label: labels[type],
+    total: totals[type].toLocaleString('en-GB'),
+    percentage:
+      type === 'total'
+        ? null
+        : calculatePercentage(totals[type], totals.total)
+  }))
+
+const sumIntervalTotals = (report, intervals) =>
+  Object.fromEntries(
+    keys[report].map((type) => [
+      type,
+      intervals.reduce((total, { summary }) => total + summary[type], 0)
+    ])
+  )
+
+export const mapSummary = (summary) =>
+  Object.entries(headings)
+    .filter(([report]) => summary[report])
+    .map(([report, heading]) => ({
+      type: report,
+      heading,
+      tiles: buildTiles(report, summary[report])
+    }))
+    .sort((a, b) => order[a.type] - order[b.type])
+
 export const mapReports = (reports, tableHeadings) => {
   const tablesHeader = [{ text: 'Type' }].concat(
     tableHeadings.map((interval) => ({
@@ -214,40 +243,8 @@ export const mapReports = (reports, tableHeadings) => {
   return Object.entries(reports)
     .map(([report, { intervals }]) => {
       const heading = headings[report]
-      let total = 0
 
-      const tiles = keys[report]
-        .map((type) => {
-          total = 0
-
-          return intervals.reduce(
-            (tile, { summary }) => {
-              tile.total = tile.total + summary[type]
-
-              if (tile.type === 'total') {
-                total = tile.total
-              }
-              return tile
-            },
-            {
-              type,
-              label: labels[type],
-              total: 0
-            }
-          )
-        })
-        .map((tile) => {
-          const percentage =
-            tile.type === 'total'
-              ? null
-              : calculatePercentage(tile.total, total)
-
-          return {
-            ...tile,
-            percentage,
-            total: tile.total.toLocaleString('en-GB')
-          }
-        })
+      const tiles = buildTiles(report, sumIntervalTotals(report, intervals))
 
       const charts = dataSetKeys[report].map((type) =>
         intervals.reduce(

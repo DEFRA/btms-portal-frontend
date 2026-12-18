@@ -1,8 +1,8 @@
 import { config } from '../config/config.js'
 import { dateRange } from './schemas/date-range.js'
 import { paths, CACHE_CONTROL_NO_STORE } from './route-constants.js'
-import { getMatchingReports, getReports } from '../services/reporting.js'
-import { mapMatchingReports, mapReports } from '../models/reports.js'
+import { getMatchingReports, getReports, getSummary } from '../services/reporting.js'
+import { mapMatchingReports, mapReports, mapSummary } from '../models/reports.js'
 import { format } from 'date-fns'
 import {
   getFromAndTo,
@@ -187,12 +187,22 @@ const getReportsPageData = async (request) => {
   }
 }
 
+const getSummaryPageData = async (request) => {
+  const { startDate, endDate } = request.query
+  const [from, to] = getFromAndTo(startDate, endDate)
+  const payload = await getSummary(request, from, to)
+
+  return {
+    reports: mapSummary(payload)
+  }
+}
+
 export const reporting = {
   method: 'get',
   path: paths.REPORTING,
   options: pageRouteOptions(pages.summary),
   handler: async (request, h) => {
-    const reportsPageData = await getReportsPageData(request)
+    const reportsPageData = await getSummaryPageData(request)
 
     return h.view('reporting', {
       ...getPageViewModel(request, pages.summary),

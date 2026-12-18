@@ -22,6 +22,19 @@ export const getReports = async (request, from, to, intervals) => {
   }
 }
 
+export const getSummary = async (request, from, to) => {
+  const query = new URLSearchParams({ from, to })
+
+  try {
+    const payload = await reportingApiClient.get(`summary?${query}`)
+
+    return payload
+  } catch (error) {
+    request.logger.setBindings({ error })
+    throw error
+  }
+}
+
 export const getMatchingReports = async (request, from , to) => {
   const query = new URLSearchParams({ from, to })
 
