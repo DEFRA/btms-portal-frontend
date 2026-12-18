@@ -28,7 +28,16 @@ const signOutLink = {
   href: paths.SIGN_OUT
 }
 
+const reportingPagePaths = new Set([
+  paths.REPORTING,
+  paths.REPORTING_CHARTS,
+  paths.REPORTING_LEVEL_MATCHING,
+  paths.REPORTING_DATA_EXPORT
+])
+
 const getNavigation = (pathname, isAdminUser) => {
+  const isReportingPage = reportingPagePaths.has(pathname)
+
   const commonNavigationItems = [
     {
       href: paths.SEARCH,
@@ -38,7 +47,7 @@ const getNavigation = (pathname, isAdminUser) => {
     {
       href: paths.REPORTING,
       text: 'Reporting',
-      active: pathname === paths.REPORTING
+      active: isReportingPage
     },
     {
       href: paths.LATEST_ACTIVITY,

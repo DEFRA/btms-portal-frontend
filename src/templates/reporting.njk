@@ -1,73 +1,11 @@
-{% from "govuk/components/input/macro.njk" import govukInput %}
-{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
-{% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
-{% from "govuk/components/tabs/macro.njk" import govukTabs %}
 
 {% extends 'layout.njk' %}
-
-{% set pageTitle = 'BTMS reporting data' %}
-
-{% set summaryView %}
-{% include "./includes/reporting-reports.njk" %}
-{% endset %}
-{% set chartsView %}
-{% include "./includes/reporting-charts.njk" %}
-{% endset %}
-
-{% set reportingTabs = [
-  {
-    label: 'Summary view',
-    id: 'summary-view',
-    panel: {
-      html: summaryView
-    }
-  },
-  {
-    label: 'Chart view',
-    id: 'charts-view',
-    panel: {
-      html: chartsView
-    }
-  }
-] %}
-
-{% if showLevelMatchingReports %}
-  {% set levelMatchingView %}
-  {% include "./includes/reporting-level-matching.njk" %}
-  {% endset %}
-
-  {% set reportingTabs = (reportingTabs.push(
-        {
-          label: 'L1, L2 & L3 matching',
-          id: 'level-matching-view',
-          panel: {
-            html: levelMatchingView
-          }
-        }
-      ), reportingTabs) %}
-{% endif %}
-
-{% if showDataExport %}
-  {% set dataExportView %}
-  {% include "./includes/reporting-data-export.njk" %}
-  {% endset %}
-
-  {% set reportingTabs = (reportingTabs.push(
-        {
-          label: 'Data export',
-          id: 'data-export-view',
-          panel: {
-            html: dataExportView
-          }
-        }
-      ), reportingTabs) %}
-{% endif %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
-      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <h1 class="govuk-heading-l">BTMS reporting data</h1>
       <div class="govuk-grid-row">
         <aside class="govuk-grid-column-one-quarter btms-reporting-filters">
           <h2 class="govuk-heading-m">Filters</h2>
@@ -88,12 +26,14 @@
               <span class="btms-heading-prefix govuk-caption-m">Showing results from</span>
               {{ timePeriod }}
             </h2>
-            {{ govukTabs({
-              classes: 'btms-tabs',
-              items: reportingTabs
-            }) }}
-          </div>
-        {% endif %}
+            <div class="govuk-tabs btms-tabs">
+              {% include "./includes/reporting-nav.njk" %}
+              <div class="govuk-tabs__panel">
+                {% include reportingView %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

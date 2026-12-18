@@ -8,7 +8,12 @@ import { health } from './health.js'
 import { staticAssetRoutes } from './static-assets.js'
 import { home } from './home.js'
 import { latestActivity } from './latest-activity.js'
-import { reporting } from './reporting.js'
+import {
+  reporting,
+  reportingCharts,
+  reportingDataExport,
+  reportingLevelMatching
+} from './reporting.js'
 import { reportingCsv, restrictedReportingCsv } from './reporting.csv.js'
 import { signinOidc } from './signin-oidc.js'
 import { signIn } from './sign-in.js'
@@ -40,6 +45,9 @@ export default [
   home,
   latestActivity,
   reporting,
+  reportingCharts,
+  reportingLevelMatching,
+  reportingDataExport,
   reportingCsv,
   restrictedReportingCsv,
   signIn,

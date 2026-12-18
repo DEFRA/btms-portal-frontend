@@ -179,3 +179,26 @@ test('getAssetPath(): logs error for unmapped files', async () => {
     ['Asset not-built-with-webpack.js not found in manifest']
   ])
 })
+
+test.each([
+  '/reporting',
+  '/reporting/charts',
+  '/reporting/level-matching',
+  '/reporting/data-export'
+])('reporting navigation is active on %s', async (pathname) => {
+  mockGetUserSession.mockReturnValue({
+    provider: AUTH_PROVIDERS.DEFRA_ID
+  })
+
+  const result = await context({
+    app: {},
+    auth: { isAuthenticated: true },
+    url: { pathname }
+  })
+
+  expect(result.navigation).toContainEqual({
+    href: '/reporting',
+    text: 'Reporting',
+    active: true
+  })
+})
