@@ -227,6 +227,21 @@ const getUnsuccessfulQuantityStatusReason = (clearanceDecision, commodity) => {
   return UNSUCCESSFUL_QUANTITY_RESERVATION_REASONS[reservationResult]
 }
 
+const isLevelOneToThreeNoMatch = ({ internalDecisionCode }) => {
+  // Unsuccessful quantity reservations are level 4
+  return noMatchInternalDecisionCodes.has(internalDecisionCode) && !isUnsuccessfulQuantityReservationDecisionCode(internalDecisionCode)
+}
+
+// An item is counted once, however many documents, checks or levels it failed to match on.
+// Passive results are included because levels 2 and 3 may not be sent downstream.
+export const countNoMatchItems = (customsDeclarations) => {
+  return customsDeclarations.flatMap(({ clearanceRequest, clearanceDecision }) =>
+    clearanceRequest.commodities.filter(({ itemNumber }) =>
+      clearanceDecision?.results?.some(result => result.itemNumber === itemNumber && isLevelOneToThreeNoMatch(result))
+    )
+  ).length
+}
+
 const getActiveDecisions = (clearanceDecision, commodity) => {
   return clearanceDecision?.results.filter(
     ({ itemNumber, mode }) => itemNumber === commodity.itemNumber && (mode == null || mode === DECISION_MODE.ACTIVE)

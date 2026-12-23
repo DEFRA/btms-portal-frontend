@@ -1,4 +1,5 @@
 import {
+  countNoMatchItems,
   mapCustomsDeclarations,
   getDecision,
   getCustomsDeclarationOpenState,
@@ -3181,3 +3182,54 @@ test.each([
     expect(result).toEqual(expected)
   }
 )
+
+describe('countNoMatchItems', () => {
+  const createDeclaration = (itemNumbers, results) => ({
+    clearanceRequest: { commodities: itemNumbers.map(itemNumber => ({ itemNumber })) },
+    clearanceDecision: { results }
+  })
+
+  test.each([
+    { level: 1, internalDecisionCode: 'E70', mode: 'Active' },
+    { level: 1, internalDecisionCode: 'E99', mode: undefined },
+    { level: 2, internalDecisionCode: 'E20', mode: 'Active' },
+    { level: 2, internalDecisionCode: 'E20', mode: 'Passive' },
+    { level: 3, internalDecisionCode: 'E30', mode: 'Passive' },
+    { level: 3, internalDecisionCode: 'E31', mode: 'Passive' }
+  ])('counts a level $level no match ($internalDecisionCode, $mode)', ({ internalDecisionCode, mode }) => {
+    const declaration = createDeclaration([1, 2], [
+      { itemNumber: 1, internalDecisionCode, mode },
+      { itemNumber: 2, internalDecisionCode: null, mode }
+    ])
+
+    expect(countNoMatchItems([declaration])).toBe(1)
+  })
+
+  test.each([null, undefined, 'E40', 'E47', 'E74', 'E85', 'E88'])('does not count internal decision code %s', (internalDecisionCode) => {
+    expect(countNoMatchItems([createDeclaration([1], [{ itemNumber: 1, internalDecisionCode }])])).toBe(0)
+  })
+
+  test('counts an item once when it fails on several documents and levels', () => {
+    const declaration = createDeclaration([1], [
+      { itemNumber: 1, documentReference: 'CHEDA.GB.2025.0000001', internalDecisionCode: 'E70', mode: 'Active' },
+      { itemNumber: 1, documentReference: 'CHEDA.GB.2025.0000002', internalDecisionCode: 'E20', mode: 'Passive' },
+      { itemNumber: 1, documentReference: 'CHEDA.GB.2025.0000002', internalDecisionCode: 'E30', mode: 'Passive' }
+    ])
+
+    expect(countNoMatchItems([declaration])).toBe(1)
+  })
+
+  test('adds up items across customs declarations that share item numbers', () => {
+    const declarations = [
+      createDeclaration([1, 2], [{ itemNumber: 1, internalDecisionCode: 'E70' }, { itemNumber: 2, internalDecisionCode: 'E20' }]),
+      createDeclaration([1], [{ itemNumber: 1, internalDecisionCode: 'E31' }])
+    ]
+
+    expect(countNoMatchItems(declarations)).toBe(3)
+  })
+
+  test('is zero without declarations or a clearance decision', () => {
+    expect(countNoMatchItems([])).toBe(0)
+    expect(countNoMatchItems([{ ...createDeclaration([1], []), clearanceDecision: null }])).toBe(0)
+  })
+})

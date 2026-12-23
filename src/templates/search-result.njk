@@ -44,6 +44,15 @@
     }
   }
 ] %}
+{% if showNoMatchesTab %}
+  {% set resultsTabs = (resultsTabs.push({
+    label: 'No matches (' ~ noMatchItemCount ~ ')',
+    id: 'no-matches-view',
+    panel: {
+      html: ''
+    }
+  }), resultsTabs) %}
+{% endif %}
 {% if showLevelsResultTab %}
   {% set bannerTextHtml = (bannerTextHtml.push('<a href="#levels-view">View L2/L3 result</a>'), bannerTextHtml) %}
 
