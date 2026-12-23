@@ -1,6 +1,6 @@
 import { paths, queryStringParams } from './route-constants.js'
 import { getRelatedImportDeclarations, getResourceEvents } from '../services/imports-data-api-client.js'
-import { extractDocumentReferenceId, mapCustomsDeclarations } from '../models/customs-declarations.js'
+import { countNoMatchItems, extractDocumentReferenceId, mapCustomsDeclarations } from '../models/customs-declarations.js'
 import { mapPreNotifications } from '../models/pre-notifications.js'
 import { mapTracesCheds } from '../models/traces-cheds.js'
 import { createRouteConfig } from './search-result-common.js'
@@ -9,7 +9,7 @@ import { mapResourceEvents } from '../models/resource-events.js'
 import { createLogger } from '../utils/logger.js'
 import { config } from '../config/config.js'
 import { isInFeatureGroup } from '../auth/check-groups.js'
-import { AUTH_FEATURES } from '../auth/auth-constants.js'
+import { APP_SCOPES, AUTH_FEATURES } from '../auth/auth-constants.js'
 import { DECISION_MODE, IUUDocumentCodes } from '../models/model-constants.js'
 import { mapFisNotifications } from '../models/fis-notifications.js'
 
@@ -215,6 +215,10 @@ export const searchResult = createRouteConfig(searchTermValidator, paths.SEARCH_
   const showLevel3NoMatchText = showLevelNoMatchBanner && includesInternalDecisionCodes(searchResults.customsDeclarations, ['E30', 'E31'])
   const showLevelsResultTab = showLevel2NoMatchText || showLevel3NoMatchText
 
+  const isAdminUser = Boolean(request.auth.credentials.scope?.includes(APP_SCOPES.ADMIN))
+  const noMatchItemCount = countNoMatchItems(searchResults.customsDeclarations)
+  const showNoMatchesTab = isAdminUser && noMatchItemCount > 0
+
   const viewModel = {
     resultsPage: true,
     searchTerm,
@@ -225,6 +229,8 @@ export const searchResult = createRouteConfig(searchTermValidator, paths.SEARCH_
     showLevel2NoMatchText,
     showLevel3NoMatchText,
     showLevelsResultTab,
+    showNoMatchesTab,
+    noMatchItemCount,
     showTracesCheds,
     showQuantityStatus,
     showFisNotifications,

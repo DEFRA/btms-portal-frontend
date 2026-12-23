@@ -1603,24 +1603,28 @@ test.each([
   {
     authProvider: 'entraId',
     scope: ['admin'],
-    shouldShowBannerAndTab: true
+    shouldShowBannerAndTab: true,
+    expectedTabCount: 4
   },
   {
     authProvider: 'entraId',
     scope: [],
-    shouldShowBannerAndTab: false
+    shouldShowBannerAndTab: false,
+    expectedTabCount: 2
   },
   {
     authProvider: 'defraId',
     scope: null,
-    shouldShowBannerAndTab: false
+    shouldShowBannerAndTab: false,
+    expectedTabCount: 2
   },
   {
     authProvider: 'entraId',
     scope: ['private_beta'],
-    shouldShowBannerAndTab: true
+    shouldShowBannerAndTab: true,
+    expectedTabCount: 3
   }
-])('Level Matching banner and Tab visibility is "$shouldShowBannerAndTab" when user scopes is "$scope"', async ({ authProvider, scope, shouldShowBannerAndTab}) => {
+])('Level Matching banner and Tab visibility is "$shouldShowBannerAndTab" when user scopes is "$scope"', async ({ authProvider, scope, shouldShowBannerAndTab, expectedTabCount }) => {
   const levelNoMatchDeclarations = [
     {
       movementReferenceNumber: '24GB0Z8WEJ9ZBTL73A',
@@ -1764,7 +1768,7 @@ test.each([
         name: 'Important'
       })
     ).toBeInTheDocument()
-    expect(tabLinks.length).toBe(3)
+    expect(tabLinks.length).toBe(expectedTabCount)
     expect(tabLinks.some(tabLink => tabLink.endsWith('#levels-view'))).toBeTruthy()
   } else {
     expect(
@@ -1775,7 +1779,7 @@ test.each([
     expect(
       document.body.querySelector('#tab_levels-view')
     ).not.toBeInTheDocument()
-    expect(tabLinks.length).toBe(2)
+    expect(tabLinks.length).toBe(expectedTabCount)
     expect(tabLinks.some(tabLink => tabLink.endsWith('#levels-view'))).toBeFalsy()
   }
 })
@@ -3321,4 +3325,57 @@ test('should only show passive no match result against the item document that ha
 
   const matchDecisions = queryAllByText(document.body, 'Release - Inspection complete')
   expect(matchDecisions.length).toBe(2)
+})
+
+describe('No matches tab', () => {
+  const mrn = '24GB0Z8WEJ9ZBTL73B'
+
+  const getTabs = async (scope, results) => {
+    const declaration = createCustomsDeclaration(mrn, '1GB126344356000-ABC35932Y1BHX', '2025-05-06T13:11:59.257Z')
+    declaration.clearanceDecision.results = results
+
+    wreck.get
+      .mockResolvedValueOnce({ payload: provider })
+      .mockResolvedValueOnce({ payload: provider })
+      .mockResolvedValueOnce({ payload: { customsDeclarations: [declaration], importPreNotifications: [] } })
+      .mockResolvedValueOnce({ payload: emptyResourceEvents })
+
+    const server = await initialiseServer()
+    const { payload, statusCode } = await server.inject({
+      method: 'get',
+      url: searchResultUrl(mrn),
+      auth: { strategy: 'session', credentials: { ...createAuthedUser(undefined, 'entraId'), scope } },
+      headers: COOKIE_POLICY_HEADER
+    })
+
+    expect(statusCode).toBe(200)
+    globalJsdom(payload)
+
+    return Array.from(document.querySelectorAll('.govuk-tabs__tab')).map(tab => tab.textContent.trim())
+  }
+
+  const matched = { itemNumber: 1, checkCode: 'H218', decisionCode: 'C03', documentReference: 'CHEDA.GB.2025.0000001', internalDecisionCode: null, mode: 'Active' }
+  const levelOneNoMatch = { itemNumber: 3, checkCode: 'H220', decisionCode: 'X00', documentReference: 'CHEDP.BB.2025.NOMATCH', internalDecisionCode: 'E70', mode: 'Active' }
+  const levelTwoNoMatch = { itemNumber: 2, checkCode: 'H222', decisionCode: 'X00', documentReference: 'CHEDP.GB.2025.0000002', internalDecisionCode: 'E20', mode: 'Passive' }
+  const levelThreeNoMatch = { ...levelTwoNoMatch, internalDecisionCode: 'E30' }
+
+  test('shows an empty tab after Timeline to an admin when an item does not match', async () => {
+    expect(await getTabs(['admin'], [matched, levelOneNoMatch])).toEqual(['Latest', 'Timeline', 'No matches (1)'])
+    expect(document.querySelector('#no-matches-view').innerHTML.trim()).toBe('')
+  })
+
+  test('counts each item once across levels 1, 2 and 3', async () => {
+    expect(await getTabs(['admin'], [matched, levelOneNoMatch, levelTwoNoMatch, levelThreeNoMatch]))
+      .toEqual(['Latest', 'Timeline', 'No matches (2)', 'L2/L3 Result'])
+  })
+
+  test('is not shown to an admin when every item matches', async () => {
+    expect(await getTabs(['admin'], [matched])).toEqual(['Latest', 'Timeline'])
+    expect(document.querySelector('#no-matches-view')).toBeNull()
+  })
+
+  test.each([[['private_beta']], [[]], [null]])('is not shown when user scopes are %j', async (scope) => {
+    expect(await getTabs(scope, [matched, levelOneNoMatch])).toEqual(['Latest', 'Timeline'])
+    expect(document.querySelector('#no-matches-view')).toBeNull()
+  })
 })
