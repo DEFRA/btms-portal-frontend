@@ -55,7 +55,7 @@ function createViewContext(
 }
 
 describe('Search Results', () => {
-  let $renderedTemplate
+  let renderedDocument
 
   describe('With MRN that has a short description', () => {
     test('Should not render description in tooltip', () => {
@@ -67,12 +67,12 @@ describe('Search Results', () => {
         'A short MRN description'
       )
 
-      $renderedTemplate = renderTemplate('search-result.njk', viewContext)
+      renderedDocument = renderTemplate('search-result.njk', viewContext)
 
-      expect($renderedTemplate.html()).toContain('A short MRN description')
-      expect($renderedTemplate.html()).toContain('A short CHED description')
-      expect($renderedTemplate.html()).not.toContain('...')
-      expect($renderedTemplate.html()).not.toContain(
+      expect(renderedDocument.documentElement.outerHTML).toContain('A short MRN description')
+      expect(renderedDocument.documentElement.outerHTML).toContain('A short CHED description')
+      expect(renderedDocument.documentElement.outerHTML).not.toContain('...')
+      expect(renderedDocument.documentElement.outerHTML).not.toContain(
         '<div class="app-import-commodities__description--tooltip" role="tooltip">'
       )
     })
@@ -88,16 +88,16 @@ describe('Search Results', () => {
         'A long MRN description that should be truncated and displayed in full inside a tooltip'
       )
 
-      $renderedTemplate = renderTemplate('search-result.njk', viewContext)
+      renderedDocument = renderTemplate('search-result.njk', viewContext)
 
-      expect($renderedTemplate.html()).toContain('A long MRN description t…')
-      expect($renderedTemplate.html()).toContain(
+      expect(renderedDocument.documentElement.outerHTML).toContain('A long MRN description t…')
+      expect(renderedDocument.documentElement.outerHTML).toContain(
         'A long CHED description that should be truncated a…'
       )
-      expect($renderedTemplate.html()).toContain(
+      expect(renderedDocument.documentElement.outerHTML).toContain(
         '<div role="tooltip" id="tooltip-2">A long MRN description that should be truncated and displayed in full inside a tooltip</div>'
       )
-      expect($renderedTemplate.html()).toContain(
+      expect(renderedDocument.documentElement.outerHTML).toContain(
         '<div role="tooltip" id="tooltip-1">A long CHED description that should be truncated and displayed in full inside a tooltip</div>'
       )
     })
