@@ -276,3 +276,12 @@ vulnerabilities:
       Vulnerable tar (7.5.22) is bundled inside npm itself, not the
       application. Cannot be upgraded via package.json overrides; a fix
       (tar 8.0.0) requires the base image to ship a newer npm version.
+
+  - id: CVE-2026-144684
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/postcss-selector-parser/package.json
+    reason: >
+      Vulnerable postcss-selector-parser (7.1.6) is bundled inside npm
+      itself, not the application. Cannot be upgraded via package.json
+      overrides; npm 12.2.3 (current latest) still bundles 7.1.6, so a fix
+      (7.1.8) requires the base image to ship a newer npm version.
