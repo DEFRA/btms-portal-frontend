@@ -1,4 +1,4 @@
-import { mapMatchingReports, mapReports } from '../../../src/models/reports'
+import { mapMatchingReports, mapReports, mapSummary } from '../../../src/models/reports'
 
 test('total of 0', () => {
   const apiPAyload = {
@@ -40,6 +40,59 @@ test('total of 0', () => {
   ]
 
   expect(actual).toEqual(expected)
+})
+
+test('map summary', () => {
+  const apiPayload = {
+    releases: { automatic: 70, manual: 5, total: 75 },
+    matches: { match: 180, noMatch: 1000, total: 1180 },
+    clearanceRequests: { unique: 75, total: 100 },
+    notifications: { chedA: 100, chedP: 50, chedPp: 25, chedD: 25, total: 200 },
+    tracesCheds: { chedA: 1, chedP: 2, chedPp: 3, chedD: 4, total: 10 },
+    chedReservations: { unreserved: 1, reserved: 2, consumed: 3, unsuccessful: 4, deleted: 5, total: 10 }
+  }
+
+  const actual = mapSummary(apiPayload)
+
+  expect(actual.map(({ type }) => type)).toEqual([
+    'matches',
+    'releases',
+    'clearanceRequests',
+    'notifications'
+  ])
+  expect(actual.find(({ type }) => type === 'releases')).toEqual({
+    type: 'releases',
+    heading: 'Releases',
+    tiles: [
+      { type: 'automatic', label: 'Automatic', total: '70', percentage: '93.33' },
+      { type: 'manual', label: 'Manual', total: '5', percentage: '6.67' },
+      { type: 'total', label: 'Total', total: '75', percentage: null }
+    ]
+  })
+  expect(actual.find(({ type }) => type === 'notifications').tiles).toEqual([
+    { type: 'chedA', label: 'CHED A', total: '100', percentage: '50' },
+    { type: 'chedP', label: 'CHED P', total: '50', percentage: '25' },
+    { type: 'chedPp', label: 'CHED PP', total: '25', percentage: '12.50' },
+    { type: 'chedD', label: 'CHED D', total: '25', percentage: '12.50' },
+    { type: 'total', label: 'Total', total: '200', percentage: null }
+  ])
+})
+
+test('map summary with no data', () => {
+  expect(mapSummary({})).toEqual([])
+  expect(mapSummary({
+    releases: { automatic: 0, manual: 0, total: 0 }
+  })).toEqual([
+    {
+      type: 'releases',
+      heading: 'Releases',
+      tiles: [
+        { type: 'automatic', label: 'Automatic', total: '0', percentage: null },
+        { type: 'manual', label: 'Manual', total: '0', percentage: null },
+        { type: 'total', label: 'Total', total: '0', percentage: null }
+      ]
+    }
+  ])
 })
 
 test('map matching reports', () => {
