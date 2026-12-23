@@ -1,7 +1,7 @@
 {% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
 
 <form>
-  <input type="hidden" id="tab" name="tab" value="{{ tab }}"/>
   {{
     mojDatePicker({
       name: "startDate",

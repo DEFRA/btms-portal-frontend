@@ -27,73 +27,73 @@ jest.mock('@hapi/wreck', () => ({
 
 afterEach(jest.useRealTimers)
 
+const reportingData = {
+  releases: {
+    intervals: [
+      {
+        interval: '2025-09-07T23:00:00Z',
+        summary: { automatic: 30, manual: 3, total: 33 }
+      },
+      {
+        interval: '2025-09-08T05:00:00Z',
+        summary: { automatic: 40, manual: 2, total: 42 }
+      }
+    ]
+  },
+  matches: {
+    intervals: [
+      {
+        interval: '2025-09-07T23:00:00Z',
+        summary: { match: 100, noMatch: 990, total: 1090 }
+      },
+      {
+        interval: '2025-09-08T05:00:00Z',
+        summary: { match: 80, noMatch: 10, total: 90 }
+      }
+    ]
+  },
+  clearanceRequests: {
+    intervals: [
+      {
+        interval: '2025-09-07T23:00:00Z',
+        summary: { unique: 50, total: 50 }
+      },
+      {
+        interval: '2025-09-08T05:00:00Z',
+        summary: { unique: 25, total: 50 }
+      }
+    ]
+  },
+  notifications: {
+    intervals: [
+      {
+        interval: '2025-09-07T23:00:00Z',
+        summary: {
+          chedA: 50,
+          chedP: 25,
+          chedPp: 15,
+          chedD: 20,
+          total: 110
+        }
+      },
+      {
+        interval: '2025-09-08T05:00:00Z',
+        summary: {
+          chedA: 50,
+          chedP: 25,
+          chedPp: 10,
+          chedD: 5,
+          total: 90
+        }
+      }
+    ]
+  }
+}
+
 test('reporting data', async () => {
   jest
     .useFakeTimers({ doNotFake: ['nextTick'] })
     .setSystemTime(new Date('2025-09-09'))
-
-  const reportingData = {
-    releases: {
-      intervals: [
-        {
-          interval: '2025-09-07T23:00:00Z',
-          summary: { automatic: 30, manual: 3, total: 33 }
-        },
-        {
-          interval: '2025-09-08T05:00:00Z',
-          summary: { automatic: 40, manual: 2, total: 42 }
-        }
-      ]
-    },
-    matches: {
-      intervals: [
-        {
-          interval: '2025-09-07T23:00:00Z',
-          summary: { match: 100, noMatch: 990, total: 1090 }
-        },
-        {
-          interval: '2025-09-08T05:00:00Z',
-          summary: { match: 80, noMatch: 10, total: 90 }
-        }
-      ]
-    },
-    clearanceRequests: {
-      intervals: [
-        {
-          interval: '2025-09-07T23:00:00Z',
-          summary: { unique: 50, total: 50 }
-        },
-        {
-          interval: '2025-09-08T05:00:00Z',
-          summary: { unique: 25, total: 50 }
-        }
-      ]
-    },
-    notifications: {
-      intervals: [
-        {
-          interval: '2025-09-07T23:00:00Z',
-          summary: {
-            chedA: 50,
-            chedP: 25,
-            chedPp: 15,
-            chedD: 20,
-            total: 110
-          }
-        },
-        {
-          interval: '2025-09-08T05:00:00Z',
-          summary: {
-            chedA: 50,
-            chedP: 25,
-            chedPp: 10,
-            chedD: 5,
-            total: 90
-          }
-        }
-      ]
-    }
-  }
 
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
@@ -105,7 +105,7 @@ test('reporting data', async () => {
 
   const { payload } = await server.inject({
     method: 'get',
-    url: `${paths.REPORTING}?tab=summary-view`,
+    url: paths.REPORTING,
     auth: {
       strategy: 'session',
       credentials
@@ -116,8 +116,7 @@ test('reporting data', async () => {
 
   const today = new URLSearchParams({
     startDate: '09/09/2025',
-    endDate: '09/09/2025',
-    tab: 'summary-view'
+    endDate: '09/09/2025'
   })
   expect(
     getByRole(document.body, 'link', {
@@ -127,8 +126,7 @@ test('reporting data', async () => {
 
   const yesterday = new URLSearchParams({
     startDate: '08/09/2025',
-    endDate: '08/09/2025',
-    tab: 'summary-view'
+    endDate: '08/09/2025'
   })
   expect(
     getByRole(document.body, 'link', {
@@ -138,8 +136,7 @@ test('reporting data', async () => {
 
   const lastWeek = new URLSearchParams({
     startDate: '03/09/2025',
-    endDate: '09/09/2025',
-    tab: 'summary-view'
+    endDate: '09/09/2025'
   })
   expect(
     getByRole(document.body, 'link', {
@@ -149,8 +146,7 @@ test('reporting data', async () => {
 
   const lastMonth = new URLSearchParams({
     startDate: '11/08/2025',
-    endDate: '09/09/2025',
-    tab: 'summary-view'
+    endDate: '09/09/2025'
   })
   expect(
     getByRole(document.body, 'link', {
@@ -336,6 +332,13 @@ test('reporting data', async () => {
     'href',
     `/reporting/manual-releases.csv?${csvQuery}`
   )
+
+  expect(
+    getByRole(document.body, 'link', { name: 'Summary view' })
+  ).toHaveAttribute('aria-current', 'page')
+  expect(
+    getByRole(document.body, 'link', { name: 'Chart view' })
+  ).toHaveAttribute('href', `/reporting/charts?${csvQuery}`)
 })
 
 test('today up to this minute', async () => {
@@ -638,59 +641,21 @@ test('redirect non authorised requests', async () => {
 test.each([
   {
     scope: ['admin'],
-    levelMatchingTabAllowed: true
+    levelMatchingLinkAllowed: true
   },
   {
     scope: [],
-    levelMatchingTabAllowed: false
+    levelMatchingLinkAllowed: false
   },
   {
     scope: ['private_beta'],
-    levelMatchingTabAllowed: false
+    levelMatchingLinkAllowed: false
   }
-])('Level Matching Tab is only visible for allowed user', async (user) => {
-  const levelMatchingByRegionData = {
-    total: 1000,
-    eu: {
-      total: 780,
-      match: {
-        total: 750,
-        level1: 750,
-        level2: 712,
-        level3: 625
-      },
-      noMatch: {
-        total: 30,
-        level1: 30,
-        level2: 58,
-        level3: 81
-      }
-    },
-    row: {
-      total: 220,
-      match: {
-        total: 200,
-        level1: 200,
-        level2: 191,
-        level3: 240
-      },
-      noMatch: {
-        total: 20,
-        level1: 20,
-        level2: 39,
-        level3: 54
-      }
-    }
-  }
-
+])('Level matching link is only visible to allowed users on the summary page', async (user) => {
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: {} })
-
-  if (user.levelMatchingTabAllowed) {
-    wreck.get.mockResolvedValueOnce({ payload: levelMatchingByRegionData })
-  }
 
   const server = await initialiseServer()
   const authedUser = createAuthedUser(undefined, 'entraId')
@@ -698,7 +663,7 @@ test.each([
 
   const { payload } = await server.inject({
     method: 'get',
-    url: `${paths.REPORTING}#level-matching-view`,
+    url: paths.REPORTING,
     auth: {
       strategy: 'session',
       credentials: {
@@ -709,7 +674,7 @@ test.each([
 
   globalJsdom(payload)
 
-  if (user.levelMatchingTabAllowed) {
+  if (user.levelMatchingLinkAllowed) {
     expect(
       getByRole(document.body, 'link', {
         name: 'L1, L2 & L3 matching'
@@ -804,7 +769,6 @@ test('match rate figures are shown for all levels when viewed by authorized user
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: provider })
-    .mockResolvedValueOnce({ payload: {} })
     .mockResolvedValueOnce({ payload: levelMatchingByRegionData })
 
   const server = await initialiseServer()
@@ -812,7 +776,7 @@ test('match rate figures are shown for all levels when viewed by authorized user
 
   const { payload } = await server.inject({
     method: 'get',
-    url: `${paths.REPORTING}#level-matching-view`,
+    url: paths.REPORTING_LEVEL_MATCHING,
     auth: {
       strategy: 'session',
       credentials
@@ -897,7 +861,6 @@ test('handles upstream errors in the level matches API', async () => {
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: provider })
-    .mockResolvedValueOnce({ payload: {} })
     .mockRejectedValueOnce(new Error('boom'))
 
   const server = await initialiseServer()
@@ -905,7 +868,7 @@ test('handles upstream errors in the level matches API', async () => {
 
   const { payload, statusCode } = await server.inject({
     method: 'get',
-    url: paths.REPORTING,
+    url: paths.REPORTING_LEVEL_MATCHING,
     auth: {
       strategy: 'session',
       credentials
@@ -1045,7 +1008,6 @@ test.each([
   wreck.get
   .mockResolvedValueOnce({ payload: provider })
   .mockResolvedValueOnce({ payload: provider })
-  .mockResolvedValueOnce({ payload: {} })
   .mockResolvedValueOnce({ payload: levelMatchingByRegionData })
 
   const server = await initialiseServer()
@@ -1053,7 +1015,7 @@ test.each([
 
   const { payload } = await server.inject({
     method: 'get',
-    url: `${paths.REPORTING}#level-matching-view`,
+    url: paths.REPORTING_LEVEL_MATCHING,
     auth: {
       strategy: 'session',
       credentials
@@ -1130,19 +1092,7 @@ test.each([
   expect(level3Percentages[5].textContent).toBe("(0%)")
 })
 
-const emptyLevelMatchingSummary = {
-  total: 0,
-  eu: {
-    match: { level1: 0, level2: 0, level3: 0 },
-    noMatch: { level1: 0, level2: 0, level3: 0 }
-  },
-  row: {
-    match: { level1: 0, level2: 0, level3: 0 },
-    noMatch: { level1: 0, level2: 0, level3: 0 }
-  }
-}
-
-test('admin sees the data export tab with downloads using the selected dates', async () => {
+test('admin sees the data export page with downloads using the selected dates', async () => {
   jest
     .useFakeTimers({ doNotFake: ['nextTick'] })
     .setSystemTime(new Date('2026-11-06T12:00:00.000Z'))
@@ -1150,20 +1100,17 @@ test('admin sees the data export tab with downloads using the selected dates', a
   wreck.get
     .mockResolvedValueOnce({ payload: provider })
     .mockResolvedValueOnce({ payload: provider })
-    .mockResolvedValueOnce({ payload: {} })
-    .mockResolvedValueOnce({ payload: emptyLevelMatchingSummary })
 
   const server = await initialiseServer()
   const credentials = await setupAuthedAdminUserSession(server)
   const query = new URLSearchParams({
     startDate: '6/11/2026',
-    endDate: '6/11/2026',
-    tab: 'data-export-view'
+    endDate: '6/11/2026'
   })
 
   const { payload } = await server.inject({
     method: 'get',
-    url: `${paths.REPORTING}?${query}`,
+    url: `${paths.REPORTING_DATA_EXPORT}?${query}`,
     auth: {
       strategy: 'session',
       credentials
@@ -1183,7 +1130,7 @@ test('admin sees the data export tab with downloads using the selected dates', a
     'Data export'
   ])
 
-  const panel = document.getElementById('data-export-view')
+  const panel = document.body.querySelector('.btms-data-export')
   expect(panel).toBeInTheDocument()
   expect(
     within(panel).getByText('Download additional reporting data for customs declarations, IPAFFS CHED and TRACES CHED.')
@@ -1205,10 +1152,11 @@ test('admin sees the data export tab with downloads using the selected dates', a
     `/restricted-reporting/traces-cheds.csv?${expectedQuery}`
   ])
 
-  expect(document.getElementById('tab').value).toBe('data-export-view')
   expect(
     [...document.querySelectorAll('#shortcuts a')].every(
-      (link) => new URL(link.href).searchParams.get('tab') === 'data-export-view'
+      (link) =>
+        new URL(link.href).pathname === paths.REPORTING_DATA_EXPORT &&
+        !new URL(link.href).searchParams.has('tab')
     )
   ).toBe(true)
 })
@@ -1216,7 +1164,7 @@ test('admin sees the data export tab with downloads using the selected dates', a
 test.each([
   ['ordinary user', setupAuthedUserSession],
   ['private beta user', setupAuthedPrivateBetaUserSession]
-])('%s cannot see the data export tab', async (_, setupUserSession) => {
+])('%s cannot see the data export link', async (_, setupUserSession) => {
   jest
     .useFakeTimers({ doNotFake: ['nextTick'] })
     .setSystemTime(new Date('2026-11-06T12:00:00.000Z'))
@@ -1240,9 +1188,176 @@ test.each([
 
   globalJsdom(payload)
 
-  expect(queryByRole(document.body, 'tab', { name: 'Data export' })).not.toBeInTheDocument()
-  expect(document.getElementById('data-export-view')).not.toBeInTheDocument()
+  expect(queryByRole(document.body, 'link', { name: 'Data export' })).not.toBeInTheDocument()
+  expect(document.body.querySelector('.btms-data-export')).not.toBeInTheDocument()
   expect(
     document.body.textContent.includes('Download additional reporting data')
   ).toBe(false)
+})
+
+test('chart data for the selected dates', async () => {
+  jest
+    .useFakeTimers({ doNotFake: ['nextTick'] })
+    .setSystemTime(new Date('2025-09-09'))
+
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: reportingData })
+
+  const server = await initialiseServer()
+  const credentials = await setupAuthedUserSession(server)
+
+  const query = new URLSearchParams({
+    startDate: '08/09/2025',
+    endDate: '09/09/2025'
+  })
+
+  const { payload } = await server.inject({
+    method: 'get',
+    url: `${paths.REPORTING_CHARTS}?${query}`,
+    auth: {
+      strategy: 'session',
+      credentials
+    }
+  })
+
+  globalJsdom(payload)
+
+  expect(
+    getByRole(document.body, 'heading', { name: 'Matches', level: 3 })
+  ).toBeInTheDocument()
+  expect(
+    getByRole(document.body, 'heading', { name: 'Releases', level: 3 })
+  ).toBeInTheDocument()
+  expect(
+    getByRole(document.body, 'heading', {
+      name: 'Unique clearance requests',
+      level: 3
+    })
+  ).toBeInTheDocument()
+  expect(
+    getByRole(document.body, 'heading', {
+      name: 'Pre-notifications by CHED type',
+      level: 3
+    })
+  ).toBeInTheDocument()
+
+  expect(
+    JSON.parse(document.getElementById('matches-data').textContent)
+  ).toEqual([
+    { label: 'Matches', data: [100, 80], borderColor: '#5694ca' },
+    { label: 'No matches', data: [990, 10], borderColor: '#2ba8a3' }
+  ])
+  expect(
+    JSON.parse(document.getElementById('releases-data').textContent)
+  ).toEqual([
+    { label: 'Automatic', data: [30, 40], borderColor: '#5694ca' },
+    { label: 'Manual', data: [3, 2], borderColor: '#2ba8a3' }
+  ])
+
+  const chartLabels = JSON.parse(
+    document.getElementById('chart-labels').textContent
+  )
+  expect(chartLabels).toHaveLength(24)
+  expect(chartLabels[0]).toBe('08 Sep 01:00')
+  expect(chartLabels.at(-1)).toBe('09 Sep 00:00')
+})
+
+test.each([
+  ['ordinary user', setupAuthedUserSession],
+  ['private beta user', setupAuthedPrivateBetaUserSession]
+])('%s cannot open the level matching page', async (_, setupUserSession) => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+
+  const server = await initialiseServer()
+  const credentials = await setupUserSession(server)
+
+  const { statusCode } = await server.inject({
+    method: 'get',
+    url: paths.REPORTING_LEVEL_MATCHING,
+    auth: {
+      strategy: 'session',
+      credentials
+    }
+  })
+
+  expect(statusCode).toBe(403)
+})
+
+test.each([
+  ['ordinary user', setupAuthedUserSession],
+  ['private beta user', setupAuthedPrivateBetaUserSession]
+])('%s cannot open the level matching page with invalid dates', async (_, setupUserSession) => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+
+  const server = await initialiseServer()
+  const credentials = await setupUserSession(server)
+
+  const { statusCode } = await server.inject({
+    method: 'get',
+    url: `${paths.REPORTING_LEVEL_MATCHING}?startDate=&endDate=`,
+    auth: {
+      strategy: 'session',
+      credentials
+    }
+  })
+
+  expect(statusCode).toBe(403)
+})
+
+test('authorized user sees validation errors on the level matching page', async () => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+
+  const server = await initialiseServer()
+  const credentials = await setupAuthedAdminUserSession(server)
+
+  const { payload, statusCode } = await server.inject({
+    method: 'get',
+    url: `${paths.REPORTING_LEVEL_MATCHING}?startDate=&endDate=`,
+    auth: {
+      strategy: 'session',
+      credentials
+    }
+  })
+
+  expect(statusCode).toBe(200)
+
+  globalJsdom(payload)
+
+  expect(
+    getByRole(document.body, 'heading', {
+      name: 'There is a problem',
+      level: 2
+    })
+  ).toBeInTheDocument()
+})
+
+test.each([
+  ['ordinary user', setupAuthedUserSession],
+  ['private beta user', setupAuthedPrivateBetaUserSession]
+])('%s cannot open the data export page', async (_, setupUserSession) => {
+  wreck.get
+    .mockResolvedValueOnce({ payload: provider })
+    .mockResolvedValueOnce({ payload: provider })
+
+  const server = await initialiseServer()
+  const credentials = await setupUserSession(server)
+
+  const { statusCode } = await server.inject({
+    method: 'get',
+    url: paths.REPORTING_DATA_EXPORT,
+    auth: {
+      strategy: 'session',
+      credentials
+    }
+  })
+
+  expect(statusCode).toBe(403)
 })
