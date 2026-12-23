@@ -2437,7 +2437,7 @@ test('IUU with E76 decision should render highlighted display and decision text'
   ).toBeInTheDocument()
 
   const iuuRow = getByRole(declaration, 'row', {
-    name: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU.GB.2026.0000001 IUU reference IUU.GB.2026.0000001 cannot be found. Check that the reference is correct and update your customs declaration as required No IUU No match - No matching IUU notification'
+    name: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.0000001 IUU reference CHEDP.GB.2026.0000001 cannot be found. Check that the reference is correct and update your customs declaration as required No IUU No match - No matching IUU notification'
   })
   expect(iuuRow).toBeInTheDocument()
   const redUnderlinesIuuReferenceCell = iuuRow.querySelector('td.btms-no-match')
@@ -2445,7 +2445,7 @@ test('IUU with E76 decision should render highlighted display and decision text'
 
   const iuuHoverover = declaration.querySelector('span[role=tooltip]')
   expect(iuuHoverover).toBeInTheDocument()
-  expect(iuuHoverover.innerHTML).toContain('IUU reference IUU.GB.2026.0000001 cannot be found. Check that the reference is correct and update your customs declaration as required')
+  expect(iuuHoverover.innerHTML).toContain('IUU reference CHEDP.GB.2026.0000001 cannot be found. Check that the reference is correct and update your customs declaration as required')
 })
 
 test('redirects to search page when IUU search is disabled', async () => {
@@ -2473,7 +2473,7 @@ test('redirects to search page when IUU search is disabled', async () => {
 
 test.each([
   {
-    shouldShowReferenceAndStatus: false,
+    shouldShowReferenceAndStatus: true,
     chedType: "IPAFFS",
     iuuDocRef: "IUU.GBVARIOUS",
     decisionCode: 'H02',
@@ -2481,10 +2481,10 @@ test.each([
     iuuDecisionCode: 'H02',
     iuuInternalDecisionCode: null,
     expectedMainLineItemRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes PHSI Hold - To be inspected',
-    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU Hold - To be inspected'
+    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes IUU Hold - To be inspected'
   },
   {
-    shouldShowReferenceAndStatus: false,
+    shouldShowReferenceAndStatus: true,
     chedType: "IPAFFS",
     iuuDocRef: "IUU.GBVARIOUS",
     decisionCode: 'X00',
@@ -2492,7 +2492,7 @@ test.each([
     iuuDecisionCode: 'X00',
     iuuInternalDecisionCode: 'E99',
     expectedMainLineItemRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 No PHSI No match - Unknown error',
-    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU No match - Unknown error'
+    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 No IUU No match - Unknown error'
   },
   {
     shouldShowReferenceAndStatus: true,
@@ -2503,7 +2503,7 @@ test.each([
     iuuDecisionCode: 'X00',
     iuuInternalDecisionCode: 'E99',
     expectedMainLineItemRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes PHSI Hold - To be inspected',
-    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU.GB.2026.0000001 No IUU No match - Unknown error'
+    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 No IUU No match - Unknown error'
   },
   {
     shouldShowReferenceAndStatus: true,
@@ -2514,7 +2514,7 @@ test.each([
     iuuDecisionCode: 'X00',
     iuuInternalDecisionCode: 'E76',
     expectedMainLineItemRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes PHSI Hold - To be inspected',
-    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU.GB.2026.0000001 IUU reference IUU.GB.2026.0000001 cannot be found. Check that the reference is correct and update your customs declaration as required No IUU No match - No matching IUU notification'
+    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 IUU reference CHEDP.GB.2026.1234567 cannot be found. Check that the reference is correct and update your customs declaration as required No IUU No match - No matching IUU notification'
   },
   {
     shouldShowReferenceAndStatus: true,
@@ -2525,7 +2525,7 @@ test.each([
     iuuDecisionCode: 'H02',
     iuuInternalDecisionCode: null,
     expectedMainLineItemRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes PHSI Hold - To be inspected',
-    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 IUU.GB.2026.0000001 Yes IUU Hold - To be inspected'
+    expectedIuuRow: '1 0304719030 FROZEN MSC A COD FILLETS 1 CHEDP.GB.2026.1234567 Yes IUU Hold - To be inspected'
   }
 ])('when declaration is associated to $chedType CHED, then CHED reference and Match status display should be $shouldShowReferenceAndStatus', async ({
   shouldShowReferenceAndStatus,
@@ -2713,7 +2713,7 @@ test.each([
             {
               itemNumber: 1,
               importPreNotification: 'CHEDP.GB.2026.0000001',
-              documentReference: 'CHEDP.GB.2026.0000001',
+              documentReference: '',
               documentCode: 'N853',
               checkCode: 'H224',
               decisionCode: 'X00',

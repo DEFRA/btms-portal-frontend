@@ -116,9 +116,9 @@ test('MRN, open, finalised, using netMass, matched', () => {
             {
               id: expect.any(String),
               checkCode: 'H224',
-              documentReference: null,
+              documentReference: 'GBCHD2025.1234567',
               quantityStatus: undefined,
-              match: null,
+              match: true,
               decision: 'Release',
               decisionDetail: 'IUU inspection complete',
               decisionReason: 'IUU Compliant',
@@ -1332,9 +1332,9 @@ test.each([
               },
               {
                 id: expect.any(String),
-                documentReference: null,
+                documentReference: 'GBCHD2025.1234567',
                 quantityStatus: undefined,
-                match: null,
+                match: true,
                 checkCode: 'H224',
                 decision: options.iuuDecision,
                 decisionDetail: options.iuuDecisionDetail,
@@ -2709,8 +2709,8 @@ describe('IUU document reference and match display', () => {
       internalDecisionCode: null,
       iuuDecisionCode: 'H02',
       iuuInternalDecisionCode: null,
-      chedReferenceDisplay: null,
-      matchDisplay: null
+      chedReferenceDisplay: "CHEDP.GB.2026.1234567",
+      matchDisplay: true
     },
     {
       chedType: "IPAFFS",
@@ -2720,8 +2720,8 @@ describe('IUU document reference and match display', () => {
       internalDecisionCode: 'E99',
       iuuDecisionCode: 'X00',
       iuuInternalDecisionCode: 'E99',
-      chedReferenceDisplay: null,
-      matchDisplay: null
+      chedReferenceDisplay: "CHEDP.GB.2026.1234567",
+      matchDisplay: false
     },
     {
       chedType: "TRACES",
@@ -2731,7 +2731,7 @@ describe('IUU document reference and match display', () => {
       internalDecisionCode: null,
       iuuDecisionCode: 'X00',
       iuuInternalDecisionCode: 'E99',
-      chedReferenceDisplay: "IUU.GB.2026.0000001",
+      chedReferenceDisplay: "CHEDP.GB.2026.1234567",
       matchDisplay: false
     },
     {
@@ -2742,7 +2742,7 @@ describe('IUU document reference and match display', () => {
       internalDecisionCode: null,
       iuuDecisionCode: 'X00',
       iuuInternalDecisionCode: 'E76',
-      chedReferenceDisplay: "IUU.GB.2026.0000001",
+      chedReferenceDisplay: "CHEDP.GB.2026.1234567",
       matchDisplay: false
     },
     {
@@ -2753,7 +2753,7 @@ describe('IUU document reference and match display', () => {
       internalDecisionCode: null,
       iuuDecisionCode: 'H02',
       iuuInternalDecisionCode: null,
-      chedReferenceDisplay: "IUU.GB.2026.0000001",
+      chedReferenceDisplay: "CHEDP.GB.2026.1234567",
       matchDisplay: true
     }
   ])('when Customs Declaration is associated to $chedType CHED and match status is $matchStatus and IUU internalDecisionCode is $iuuInternalDecisionCode, then IUU line CHED Reference display is $chedReferenceDisplay and match display is $matchDisplay',
@@ -2866,6 +2866,172 @@ describe('IUU document reference and match display', () => {
   })
 })
 
+describe('IUU document reference display for FIS scenarios', () => {
+  const mapIuuDecisions = ({ documents, checks, results, importPreNotifications = [], cheds = [] }) => {
+    const result = mapCustomsDeclarations({
+      customsDeclarations: [
+        {
+          movementReferenceNumber: '24GB0Z8WEJ9ZBTL73A',
+          clearanceRequest: {
+            declarationUcr: '5GB123456789000-BDOV123456',
+            commodities: [
+              {
+                itemNumber: 1,
+                netMass: '9999',
+                documents,
+                checks
+              }
+            ]
+          },
+          clearanceDecision: { results },
+          finalisation: {
+            isManualRelease: false,
+            finalState: '0'
+          },
+          updated: '2025-05-12T11:13:17.330Z'
+        }
+      ],
+      importPreNotifications,
+      cheds
+    }, '24GB0Z8WEJ9ZBTL73A')
+
+    return result[0].commodities[0].decisions
+  }
+
+  const ipaffsNotification = (reference) => ({
+    importPreNotification: {
+      referenceNumber: reference,
+      status: 'VALIDATED'
+    }
+  })
+
+  const decisionResult = (overrides) => ({
+    itemNumber: 1,
+    importPreNotification: null,
+    documentReference: 'CHEDP.GB.2026.1234567',
+    documentCode: 'N853',
+    checkCode: 'H224',
+    decisionCode: 'H02',
+    decisionReason: null,
+    internalDecisionCode: null,
+    ...overrides
+  })
+
+  test('shows the IPAFFS CHED reference when H222 and H224 are both decided against an IPAFFS CHED', () => {
+    const decisions = mapIuuDecisions({
+      importPreNotifications: [ipaffsNotification('CHEDP.GB.2026.1234567')],
+      documents: [
+        { documentCode: 'N853', documentReference: 'CHEDP.GB.2026.1234567' },
+        { documentCode: 'C673', documentReference: 'IUU.GBVARIOUS' }
+      ],
+      checks: [{ checkCode: 'H222' }, { checkCode: 'H224' }],
+      results: [
+        decisionResult({ checkCode: 'H222' }),
+        decisionResult({ checkCode: 'H224' })
+      ]
+    })
+
+    expect(decisions[0].documentReference).toBe('CHEDP.GB.2026.1234567')
+    expect(decisions[1].documentReference).toBe('CHEDP.GB.2026.1234567')
+    expect(decisions[1].match).toBe(true)
+  })
+
+  test('shows the IPAFFS CHED reference rather than the FIS reference when H222 and H224 are on an IPAFFS CHED', () => {
+    const decisions = mapIuuDecisions({
+      importPreNotifications: [ipaffsNotification('CHEDP.GB.2026.1234567')],
+      documents: [
+        { documentCode: 'N853', documentReference: 'CHEDP.GB.2026.1234567' },
+        { documentCode: 'C673', documentReference: 'GBN-FIS-26-1A2B3C' }
+      ],
+      checks: [{ checkCode: 'H222' }, { checkCode: 'H224' }],
+      results: [
+        decisionResult({ checkCode: 'H222' }),
+        decisionResult({ checkCode: 'H224' })
+      ]
+    })
+
+    expect(decisions[1].documentReference).toBe('CHEDP.GB.2026.1234567')
+    expect(decisions[1].match).toBe(true)
+  })
+
+  test('shows the FIS reference when H222 is on a TRACES CHED and H224 is decided from a FIS notification', () => {
+    const decisions = mapIuuDecisions({
+      cheds: [
+        {
+          ched: {
+            exchangedDocument: {
+              identifier: 'CHEDP.IX.2026.12345678'
+            }
+          }
+        }
+      ],
+      documents: [
+        { documentCode: 'N853', documentReference: 'CHEDP.IX.2026.12345678' },
+        { documentCode: 'C673', documentReference: 'GBN-FIS-26-A7K2Q8' }
+      ],
+      checks: [{ checkCode: 'H222' }, { checkCode: 'H224' }],
+      results: [
+        decisionResult({ checkCode: 'H222', documentReference: 'CHEDP.IX.2026.12345678' }),
+        decisionResult({
+          checkCode: 'H224',
+          documentCode: 'C673',
+          documentReference: 'GBN-FIS-26-A7K2Q8',
+          decisionCode: 'C07'
+        })
+      ]
+    })
+
+    expect(decisions[1].documentReference).toBe('GBN-FIS-26-A7K2Q8')
+    expect(decisions[1].match).toBe(true)
+  })
+
+  test('shows IUU Reference Not Supplied when an H224 decision has no reference', () => {
+    const decisions = mapIuuDecisions({
+      documents: [
+        { documentCode: 'C673', documentReference: 'IUU.GB.2026.0000001' }
+      ],
+      checks: [{ checkCode: 'H224' }],
+      results: [
+        decisionResult({
+          documentCode: null,
+          documentReference: '',
+          checkCode: 'H224',
+          decisionCode: 'X00',
+          internalDecisionCode: 'E83'
+        })
+      ]
+    })
+
+    expect(decisions[0].documentReference).toBe('IUU Reference Not Supplied')
+    expect(decisions[0].match).toBe(false)
+  })
+
+  test('shows each FIS reference against its own H224 decision when an item has multiple FIS documents', () => {
+    const decisions = mapIuuDecisions({
+      documents: [
+        { documentCode: 'C673', documentReference: 'GBN-FIS-26-AAA111' },
+        { documentCode: 'C673', documentReference: 'GBN-FIS-26-BBB222' }
+      ],
+      checks: [{ checkCode: 'H224' }],
+      results: [
+        decisionResult({
+          documentCode: 'C673',
+          documentReference: 'GBN-FIS-26-AAA111',
+          decisionCode: 'C07'
+        }),
+        decisionResult({
+          documentCode: 'C673',
+          documentReference: 'GBN-FIS-26-BBB222',
+          decisionCode: 'N07'
+        })
+      ]
+    })
+
+    expect(decisions[0].documentReference).toBe('GBN-FIS-26-AAA111')
+    expect(decisions[1].documentReference).toBe('GBN-FIS-26-BBB222')
+  })
+})
+
 test('when IUU reference is not supplied then relevant reference and tooltip is returned', () => {
   const data = {
     customsDeclarations: [
@@ -2909,7 +3075,7 @@ test('when IUU reference is not supplied then relevant reference and tooltip is 
             {
               itemNumber: 1,
               importPreNotification: 'CHEDP.GB.2026.1234567',
-              documentReference: 'CHEDP.GB.2026.1234567',
+              documentReference: '',
               documentCode: 'C673',
               checkCode: 'H224',
               decisionCode: 'X00',
