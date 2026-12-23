@@ -160,12 +160,17 @@ const getDocumentReference = (decision) =>
     ? 'Requires CHED'
     : decision.documentReference
 
+const isIuuDecision = (decision) => {
+  return (checkCodeToDocumentCodeMapping[decision.checkCode] || []).some((code) => IUUDocumentCodes.includes(code))
+}
+
 const shouldApplyDocumentReferenceOrdering = (commodity) => {
   const references = commodity.decisions.map(decision => decision.documentReference)
 
   // Do not try and order if IUUs are present
   // If we try and order decisions where IUUs are present, then the IUUs lose their parent CHED
-  return references.every(ref => ref?.startsWith('CHED') || ref?.startsWith('GBCHD'))
+  return !commodity.decisions.some(isIuuDecision) &&
+    references.every(ref => ref?.startsWith('CHED') || ref?.startsWith('GBCHD'))
 }
 
 const sortByChedReferenceAndAuthority = (a, b) => {
@@ -249,17 +254,9 @@ const isMissingIuuNotification = (decision) => {
   return decision.internalDecisionCode === 'E76'
 }
 
-const getIuuDocRefFromCommodity = (commodity) => {
-  return commodity.documents.find(document => IUUDocumentCodes.includes(document.documentCode))?.documentReference
-}
-
 const missingIuuNotificationReason = (iuuReference) => {
   const referenceError = iuuReference ? `IUU reference ${iuuReference} cannot be found.` : 'IUU reference was not supplied.'
   return `${referenceError} Check that the reference is correct and update your customs declaration as required`
-}
-
-const getIuuReference = (missingIuuNotification, commodity, isTracesIuuDecision) => {
-  return missingIuuNotification || isTracesIuuDecision ? getIuuDocRefFromCommodity(commodity) : null
 }
 
 const getDecisionReason = (missingIuuNotification, iuuNotificationReference, decision, activeL1NoMatchDetails) => {
@@ -268,18 +265,6 @@ const getDecisionReason = (missingIuuNotification, iuuNotificationReference, dec
   }
 
   return missingIuuNotification ? missingIuuNotificationReason(iuuNotificationReference) : decision.decisionReason
-}
-
-const determineDocRefDisplay = (missingIuuNotification, iuuNotificationReference, documentReference, isTracesIuuDecision) => {
-  return missingIuuNotification || isTracesIuuDecision ? iuuNotificationReference ?? 'IUU Reference Not Supplied' : documentReference
-}
-
-const determineMatchDisplay = (isIuuOutcome, missingIuuNotification, isMatch, isTracesIuuDecision) => {
-  return isIuuOutcome && !missingIuuNotification && !isTracesIuuDecision ? null : isMatch
-}
-
-const isTracesIuuMatch = (tracesChedIds, decisionDocumentReference) => {
-  return tracesChedIds.has(decisionDocumentReference?.toUpperCase())
 }
 
 const applyNoMatchLevelThreeTemplates = (decisions, weightOrQuantity, allDocRefs) => {
@@ -318,14 +303,19 @@ const mapNoMatchDetails = (showDetailsList, decision, templateArgs = null) => {
   return {...noMatchDetails}
 }
 
+const formatDocumentReferences = (uniqueDocumentReferences, decision) => {
+  return uniqueDocumentReferences.length > 1
+    ? `document references ${uniqueDocumentReferences.join(', ')}`
+    : `${decision?.documentReference}`
+}
+
 const mapCommodity = (commodity, context) => {
   const { notificationStatuses, clearanceDecision, quantityStatuses, tracesChedIds, mrn } = context
   const clearanceDecisions = getActiveDecisions(clearanceDecision, commodity)
   const uniqueDocumentReferences = [...new Set(clearanceDecisions.map(decision => decision.documentReference).filter(Boolean))]
 
   const decisions = clearanceDecisions.map((decision) => {
-    const relevantDocCodes = checkCodeToDocumentCodeMapping[decision.checkCode] || []
-    const isIuuOutcome = relevantDocCodes.some((code) => IUUDocumentCodes.includes(code))
+    const isIuuOutcome = isIuuDecision(decision)
 
     const documentReference = isIuuOutcome ? null : getDocumentReference(decision)
     const documentReferenceId = extractDocumentReferenceId(documentReference)
@@ -335,16 +325,16 @@ const mapCommodity = (commodity, context) => {
 
     const quantityStatus = getQuantityStatus(tracesChedIds, quantityStatuses, mrn, documentReference)
     const quantityStatusReason = quantityStatus === QUANTITY_STATUSES.UNSUCCESSFUL ? getUnsuccessfulQuantityStatusReason(clearanceDecision, commodity) : undefined
-    const isTracesIuuDecision = isIuuOutcome && isTracesIuuMatch(tracesChedIds, decision.documentReference)
     const missingIuuNotification = isMissingIuuNotification(decision)
-    const iuuNotificationReference = getIuuReference(missingIuuNotification, commodity, isTracesIuuDecision)
+    const iuuReference = isIuuOutcome ? decision.documentReference || null : null
+    const displayDocumentReference = isIuuOutcome ? iuuReference ?? 'IUU Reference Not Supplied' : documentReference
     const activeL1NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_ONE_NO_MATCH_DETAILS_LIST, decision, [decision?.documentReference])
-    const activeL2DocumentReferences = uniqueDocumentReferences.length > 1 ? `document references ${uniqueDocumentReferences.join(', ')}` : `${decision?.documentReference}`
+    const activeL2DocumentReferences = formatDocumentReferences(uniqueDocumentReferences, decision)
     const activeL2NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_TWO_NO_MATCH_DETAILS_LIST, decision, [commodity?.taricCommodityCode, activeL2DocumentReferences])
     const activeL3NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_THREE_NO_MATCH_DETAILS_LIST, decision)
     const passiveDecision = getMatchingPassiveDecision(clearanceDecision, decision)
     const passiveL1NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_ONE_NO_MATCH_DETAILS_LIST, passiveDecision, [passiveDecision?.documentReference])
-    const passiveL2DocumentReferences = uniqueDocumentReferences.length > 1 ? `document references ${uniqueDocumentReferences.join(', ')}` : `${passiveDecision?.documentReference}`
+    const passiveL2DocumentReferences = formatDocumentReferences(uniqueDocumentReferences, passiveDecision)
     const passiveL2NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_TWO_NO_MATCH_DETAILS_LIST, passiveDecision, [commodity?.taricCommodityCode, passiveL2DocumentReferences])
     const passiveL3NoMatchDetails = mapNoMatchDetails(SHOW_LEVEL_THREE_NO_MATCH_DETAILS_LIST, passiveDecision)
     const passiveLevel3NoMatchWeight = passiveDecision?.internalDecisionCode === HIGHER_LEVEL_DECISION_CODE.WEIGHT_CHECK
@@ -365,13 +355,13 @@ const mapCommodity = (commodity, context) => {
         isAllDecisionCodesAreNoMatch(clearanceDecisions),
         isIuuRelatedChedpCheck(clearanceDecisions)
       ),
-      decisionReason: getDecisionReason(missingIuuNotification, iuuNotificationReference, decision, activeL1NoMatchDetails),
+      decisionReason: getDecisionReason(missingIuuNotification, iuuReference, decision, activeL1NoMatchDetails),
       authority: {
         text: checkCodeToAuthorityNameMapping[decision.checkCode] || checkCodeToAuthorityMapping[decision.checkCode],
         value: checkCodeToAuthorityMapping[decision.checkCode]
       },
-      documentReference: determineDocRefDisplay(missingIuuNotification, iuuNotificationReference, documentReference, isTracesIuuDecision),
-      match: determineMatchDisplay(isIuuOutcome, missingIuuNotification, isMatch, isTracesIuuDecision),
+      documentReference: displayDocumentReference,
+      match: isMatch,
       quantityStatus,
       quantityStatusReason,
       activeL1NoMatchDetails,
