@@ -5,7 +5,6 @@
       <th scope="col" class="govuk-table__header">Commodity code</th>
       <th scope="col" class="govuk-table__header">Description</th>
       <th scope="col" class="govuk-table__header">Quantity / Weight</th>
-      <th scope="col" class="govuk-table__header">Authority</th>
       <th scope="col" class="govuk-table__header">Decision</th>
     </tr>
   </thead>
@@ -16,7 +15,6 @@
         <td class="govuk-table__cell">{{ commodity.commodityCode }}</td>
         <td class="govuk-table__cell">{{ commodity.description }}</td>
         <td class="govuk-table__cell">{{ commodity.quantityOrWeight }}</td>
-        <td class="govuk-table__cell"></td>
         <td class="govuk-table__cell">{{ commodity.decision }}</td>
       </tr>
     {% endfor %}
