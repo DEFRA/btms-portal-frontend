@@ -26,7 +26,7 @@ const getQueryString = (startDate, endDate, tab) => {
 }
 
 const dateFormat = 'd/M/yyyy'
-const dataExportAvailableFrom = '6th November 2026'
+const dataExportAvailableFrom = '18th November 2026'
 
 const canViewDataExport = (request) =>
   Boolean(request.auth.credentials.scope?.includes(APP_SCOPES.ADMIN))
