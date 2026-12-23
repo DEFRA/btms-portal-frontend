@@ -1,7 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'node:url'
 import nunjucks from 'nunjucks'
-import { load } from 'cheerio'
+import globalJsdom from 'global-jsdom'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -19,26 +19,26 @@ const renderDatePicker = (params) => {
     `{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}{{ mojDatePicker(params) }}`,
     { params }
   )
-  return load(rendered)
+  globalJsdom(rendered)
+
+  return document.querySelectorAll('input.moj-js-datepicker-input')
 }
 
 describe('mojDatePicker template override', () => {
   test('renders without attributes by default', () => {
-    const $ = renderDatePicker({ id: 'test-date', name: 'testDate', label: { text: 'Test date' } })
-    const input = $('input.moj-js-datepicker-input')
-    expect(input.length).toBe(1)
-    expect(input.attr('readonly')).toBeUndefined()
+    const inputs = renderDatePicker({ id: 'test-date', name: 'testDate', label: { text: 'Test date' } })
+    expect(inputs).toHaveLength(1)
+    expect(inputs[0]).not.toHaveAttribute('readonly')
   })
 
   test('passes attributes to the input element', () => {
-    const $ = renderDatePicker({
+    const inputs = renderDatePicker({
       id: 'test-date',
       name: 'testDate',
       label: { text: 'Test date' },
       attributes: { readonly: '' }
     })
-    const input = $('input.moj-js-datepicker-input')
-    expect(input.length).toBe(1)
-    expect(input.is('[readonly]')).toBe(true)
+    expect(inputs).toHaveLength(1)
+    expect(inputs[0]).toHaveAttribute('readonly')
   })
 })

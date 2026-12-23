@@ -70,10 +70,11 @@
     "@hapi/wreck": "18.1.2",
     "svgo": {
       ".": "4.1.0",
-      "css-what": "8.1.0"
+      "css-what": "8.1.0",
+      "css-select": "7.0.0"
     },
     "nanoid": "3.3.18",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.2.1",
     "colord": "^2.9.4",
     "@humanfs/node": "^0.16.8",
     "js-yaml": "^5.4.1",
@@ -84,7 +85,7 @@
     "babel-plugin-module-resolver": {
       "brace-expansion": "2.1.7"
     },
-    "fast-uri": "3.1.8",
+    "fast-uri": "3.1.9",
     "ws": "8.23.1",
     "cross-spawn": "7.1.2",
     "npm-run-all": {
@@ -103,7 +104,8 @@
     },
     "hapi-pulse": {
       "joi": "18.3.1"
-    }
+    },
+    "parse5": "8.1.1"
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
@@ -118,7 +120,6 @@
     "babel-plugin-transform-import-meta": "^2.3.3",
     "better-npm-audit": "^3.11.0",
     "chart.js": "4.5.1",
-    "cheerio": "^1.1.2",
     "chokidar": "^3.6.0",
     "clean-webpack-plugin": "^4.0.0",
     "copy-webpack-plugin": "^14.0.0",

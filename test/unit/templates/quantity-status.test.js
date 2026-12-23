@@ -29,18 +29,21 @@ const renderWithStatus = (quantityStatus) =>
     }
   })
 
+const getHeaders = (renderedDocument) =>
+  [...renderedDocument.querySelectorAll('table.btms-declaration th')].map((th) => th.textContent)
+
 describe('Quantity status column', () => {
   test.each([
     [QUANTITY_STATUSES.UNRESERVED, 'govuk-tag--grey'],
     [quantityStatusDescriptions.Reserved, 'govuk-tag--yellow'],
     [quantityStatusDescriptions.Consumed, 'govuk-tag--green']
   ])('renders %s as a %s tag', (status, modifier) => {
-    const $ = renderWithStatus(status)
+    const renderedDocument = renderWithStatus(status)
 
-    const cell = $('td').eq(4)
+    const cell = renderedDocument.querySelectorAll('td')[4]
 
-    expect(cell.text().trim()).toBe(status)
-    expect(cell.find('strong').attr('class')).toContain(modifier)
+    expect(cell.textContent.trim()).toBe(status)
+    expect(cell.querySelector('strong').getAttribute('class')).toContain(modifier)
   })
 
   test.each([
@@ -48,38 +51,38 @@ describe('Quantity status column', () => {
     ['null', null],
     ['an empty string', '']
   ])('renders nothing for %s', (_label, status) => {
-    const $ = renderWithStatus(status)
+    const renderedDocument = renderWithStatus(status)
 
-    expect($('table.btms-declaration td').eq(4).text().trim()).toBe('')
-    expect($('table.btms-declaration td').eq(4).find('strong')).toHaveLength(0)
+    const cell = renderedDocument.querySelectorAll('table.btms-declaration td')[4]
+
+    expect(cell.textContent.trim()).toBe('')
+    expect(cell.querySelector('strong')).toBeNull()
   })
 
   test('renders the Quantity status header when enabled', () => {
-    const $ = renderTemplate('includes/declaration-html.njk', {
+    const renderedDocument = renderTemplate('includes/declaration-html.njk', {
       showQuantityStatus: true,
       customsDeclaration: { hasTracesChed: true, commodities: [] }
     })
 
-    expect($('table.btms-declaration th').eq(4).text()).toBe('Quantity status')
+    expect(getHeaders(renderedDocument)[4]).toBe('Quantity status')
   })
 
   test('does not show the Quantity status column when the feature is disabled', () => {
-    const $ = renderTemplate('includes/declaration-html.njk', {
+    const renderedDocument = renderTemplate('includes/declaration-html.njk', {
       showQuantityStatus: false,
       customsDeclaration: { hasTracesChed: true, commodities: [] }
     })
 
-    expect($('table.btms-declaration th').map((i, el) => $(el).text()).get())
-      .not.toContain('Quantity status')
+    expect(getHeaders(renderedDocument)).not.toContain('Quantity status')
   })
 
   test('does not show the Quantity status column when the declaration has no quantity status', () => {
-    const $ = renderTemplate('includes/declaration-html.njk', {
+    const renderedDocument = renderTemplate('includes/declaration-html.njk', {
       showQuantityStatus: true,
       customsDeclaration: { hasTracesChed: false, commodities: [] }
     })
 
-    expect($('table.btms-declaration th').map((i, el) => $(el).text()).get())
-      .not.toContain('Quantity status')
+    expect(getHeaders(renderedDocument)).not.toContain('Quantity status')
   })
 })
