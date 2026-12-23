@@ -30,6 +30,8 @@ export default {
     `node_modules/(?!${[
       '@defra/hapi-tracing', // Supports ESM only
       '@csstools', // ESM-only CSS parsing packages, transitive deps via jsdom/cssstyle
+      '(jsdom/node_modules/)?parse5', // ESM only, transitive dep of jsdom, may be nested
+      '(jsdom/node_modules/)?entities', // ESM only, transitive dep of parse5, may be nested
       'stream-json', // ESM only
       'stream-chain' // ESM only, transitive dep of stream-json
     ].join('|')}/)`
