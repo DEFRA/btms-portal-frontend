@@ -1189,7 +1189,7 @@ test('admin sees the data export tab with downloads using the selected dates', a
     within(panel).getByText('Download additional reporting data for customs declarations, IPAFFS CHED and TRACES CHED.')
   ).toBeInTheDocument()
   expect(
-    within(panel).getByText('This data is only available from 6th November 2026.')
+    within(panel).getByText('This data is only available from 18th November 2026.')
   ).toBeInTheDocument()
 
   expect(within(panel).getByText('Customs Declarations data')).toBeInTheDocument()
